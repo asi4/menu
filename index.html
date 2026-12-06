@@ -195,10 +195,10 @@ function defaults(){
       stores:['rami'], exclude:['שרימפס','תמנון','לברק'],
       pantry: ING_LIST.filter(i=>i[6]&&i[6].st).map(i=>i[0]),
       meals:{
-        breakfast:{on:false,time:'08:00',fixed:[],variable:true,over:{}},
-        lunch:{on:true,time:'13:30',fixed:['rice'],variable:true,over:{}},
-        snack:{on:false,time:'16:30',fixed:[],variable:true,over:{}},
-        dinner:{on:true,time:'19:30',fixed:['omelette','rolls','veg_cheese'],variable:false,over:{1:'pizza'}}
+        breakfast:{on:false,days:[0,1,2,3,4,5,6],time:'08:00',fixed:[],variable:true,over:{}},
+        lunch:{on:true,days:[0,1,2,3,4],time:'13:30',fixed:['rice'],variable:true,over:{}},
+        snack:{on:false,days:[0,1,2,3,4,5,6],time:'16:30',fixed:[],variable:true,over:{}},
+        dinner:{on:true,days:[0,1,2,3,4,5,6],time:'19:30',fixed:['omelette','rolls','veg_cheese'],variable:false,over:{1:'pizza'}}
       }
     },
     plan:null, fav:[], rate:{}, history:[], bought:{}, have:{}, prices:{}, tab:'menu', filter:'all'
@@ -210,6 +210,7 @@ function load(){
     const s = JSON.parse(localStorage.getItem(KEY));
     if(s && typeof s==='object'){
       if(s.plan && !s.plan.units) s.plan=null;
+      if(s.settings && s.settings.meals) for(const [m,o] of Object.entries(s.settings.meals)) if(o && !o.days) o.days = m==='lunch'?[0,1,2,3,4]:[0,1,2,3,4,5,6];
       return {...d, ...s, settings:{...d.settings, ...s.settings, meals:{...d.settings.meals, ...(s.settings&&s.settings.meals)}, friday:{...d.settings.friday, ...(s.settings&&s.settings.friday)}}};
     }
   }catch(e){}
@@ -272,7 +273,7 @@ const dstr = d=>d.getDate()+'.'+(d.getMonth()+1);
 function settingsSig(){ const s=S.settings; return JSON.stringify([s.days,s.people,s.startDow,s.wait,s.maxTime,s.lunchMode,s.cookDays,s.pots,s.meatLunch,s.friday.on,s.friday.guests,s.friday.comps,s.exclude,s.meals]); }
 
 function slotCfg(dow,m){
-  const s=S.settings.meals[m]; if(!s||!s.on) return null;
+  const s=S.settings.meals[m]; if(!s||!s.on||(s.days&&!s.days.includes(dow))) return null;
   const ov=s.over&&s.over[dow];
   if(ov && REC[ov]) return {fixed:[ov], variable:false};
   return {fixed:s.fixed.filter(id=>REC[id]), variable:s.variable};
@@ -300,10 +301,12 @@ const PROTEIN=['chicken','beef','fish'];
 const baseOk = (r,m)=> r.role==='main' && r.meal.includes(m) && !isExcluded(r) && (!S.settings.maxTime || (r.active||r.time)<=S.settings.maxTime)
   && !(m==='lunch' && S.settings.meatLunch && !PROTEIN.includes(r.p));
 const span = u=> u.days[u.days.length-1]-u.start;
+// מנה שמחזיקה 3 ימים ומעלה נחשבת טובה עד 4 ימים מהבישול (טווח המקובל לאוכל מבושל במקרר)
+const keepDays = r=> r.keep>=3 ? Math.max(r.keep,4) : r.keep;
 const canFreeze = r=> (r.tags||[]).includes('מקפיא');
-function validUnit(plan,u,id){
+function validUnit(plan,u,id,freeze=false){
   const r=REC[id]; if(!r||!baseOk(r,u.m)) return false;
-  if(span(u)>r.keep && !canFreeze(r)) return false;
+  if(span(u)>keepDays(r) && !(freeze && canFreeze(r))) return false;
   return u.days.every(d=>fitsDay(plan,d,u.m,id));
 }
 
@@ -340,7 +343,7 @@ function score(plan,u,r,need){
   const near=plan.units.filter(x=>x!==u&&x.m===u.m&&x.id&&(x.start===u.start||x.days.includes(i-1)));
   if(near.some(x=>REC[x.id].p===r.p)) s-=2.5;
   if(r.fresh) s+= i<=1?1:i>=3?-4:-1;
-  if(span(u)>r.keep) s-=2;
+  if(span(u)>keepDays(r)) s-=4;
   s-=costPerServing(r)*0.12;
   for(const [id,q] of r.ing){
     if(S.settings.pantry.includes(id)||!need[id]) continue;
@@ -351,7 +354,9 @@ function score(plan,u,r,need){
 }
 function choose(plan,u,avoid=[]){
   const need=aggregate(plan);
-  const c=RECIPES.filter(r=>!avoid.includes(r.id)&&validUnit(plan,u,r.id));
+  // קודם מנסים בלי הקפאה, ורק אם אין ברירה מאפשרים מנה שחלק ממנה יוקפא
+  let c=RECIPES.filter(r=>!avoid.includes(r.id)&&validUnit(plan,u,r.id));
+  if(!c.length) c=RECIPES.filter(r=>!avoid.includes(r.id)&&validUnit(plan,u,r.id,true));
   if(!c.length) return null;
   return c.map(r=>[r.id,score(plan,u,r,need)]).sort((a,b)=>b[1]-a[1])[0][0];
 }
@@ -403,7 +408,7 @@ function generate(){
   for(let i=0;i<st.days;i++){
     const dow=(st.startDow+i)%7, day={dow,meals:{}};
     for(const [m] of MEALS){
-      if(m==='dinner' && st.friday.on && dow===5 && st.meals.dinner.on){ day.meals[m]={fixed:plan.away?[]:st.friday.comps.filter(id=>REC[id]), var:false, u:null, friday:true, ppl:st.friday.guests}; continue; }
+      if(m==='dinner' && st.friday.on && dow===5 && st.meals.dinner.on && st.meals.dinner.days.includes(5)){ day.meals[m]={fixed:plan.away?[]:st.friday.comps.filter(id=>REC[id]), var:false, u:null, friday:true, ppl:st.friday.guests}; continue; }
       const cfg=slotCfg(dow,m); if(cfg) day.meals[m]={fixed:cfg.fixed, var:cfg.variable, u:null};
     }
     plan.days.push(day);
@@ -411,7 +416,7 @@ function generate(){
   buildUnits(plan);
   if(old && old.start===plan.start){
     const locked=Object.fromEntries(old.units.filter(u=>u.locked&&u.id).map(u=>[unitKey(u),u.id]));
-    for(const u of plan.units){ const id=locked[unitKey(u)]; if(id&&validUnit(plan,u,id)){ u.id=id; u.locked=true; } }
+    for(const u of plan.units){ const id=locked[unitKey(u)]; if(id&&validUnit(plan,u,id,true)){ u.id=id; u.locked=true; } }
   }
   fillEmpty(plan);
   optimizeBudget(plan);
@@ -448,7 +453,7 @@ function renderHead(){
 }
 function kindTag(k){ return `<span class="tag k k-${k}">${KNAME[k]}</span>`; }
 function freezeNote(u){
-  const fz=u.days.filter(d=>d-u.start>REC[u.id].keep);
+  const fz=u.days.filter(d=>d-u.start>keepDays(REC[u.id]));
   return fz.length? `. את המנות של ${fz.map(d=>DOW[S.plan.days[d].dow]).join(' ו')} מקפיאים ביום הבישול` : '';
 }
 function cookSessions(){
@@ -470,7 +475,7 @@ function renderMenu(){
   const ses=cookSessions();
   if(ses.length){
     h+=`<section class="cookplan"><h2>מבשלים ${ses.length===1?'פעם אחת':ses.length===2?'פעמיים':ses.length+' פעמים'} השבוע</h2>`+
-      ses.map(s=>`<div class="cook-day"><b>${DOW[plan.days[s.start].dow]} ${dstr(dayDate(s.start))}</b><div>${s.units.map(u=>`<button class="dish" data-act="open" data-id="${u.id}" data-por="${P*u.days.length}" data-days="${u.days.length}">${esc(REC[u.id].name)}</button><span class="sub">${u.days.length===1?'ליום אחד':'ל־'+u.days.length+' ימים'}, ${P*u.days.length} מנות${freezeNote(u)}</span>`).join('')}</div></div>`).join('')+
+      ses.map(s=>`<div class="cook-day"><b>${plan.days[s.start].dow===0?'מוצ״ש או ראשון':DOW[plan.days[s.start].dow]+' '+dstr(dayDate(s.start))}</b><div>${s.units.map(u=>`<button class="dish" data-act="open" data-id="${u.id}" data-por="${P*u.days.length}" data-days="${u.days.length}">${esc(REC[u.id].name)}</button><span class="sub">${u.days.length===1?'ליום אחד':'ל־'+u.days.length+' ימים'}, ${P*u.days.length} מנות${freezeNote(u)}</span>`).join('')}</div></div>`).join('')+
       `</section>`;
   }
   plan.days.forEach((d,i)=>{
@@ -486,7 +491,7 @@ function renderMenu(){
       const tags=[ids.length?kindTag(k):''];
       if(e.friday) tags.unshift('<span class="tag">ארוחת שישי</span>');
       if(u&&u.id&&potMode(m)){
-        if(i===u.start){ tags.push(`<span class="tag cook">מבשלים היום</span>`); if(span(u)>REC[u.id].keep) tags.push('<span class="tag">להקפיא חלק מהסיר</span>'); }
+        if(i===u.start){ tags.push(`<span class="tag cook">${plan.days[i].dow===0?'מבשלים במוצ״ש או היום':'מבשלים היום'}</span>`); if(span(u)>keepDays(REC[u.id])) tags.push('<span class="tag">להקפיא חלק מהסיר</span>'); }
         else tags.push(`<span class="tag">מהסיר של יום ${DOW[plan.days[u.start].dow]}</span>`);
       }
       if(e.friday&&e.fixed.length&&e.ppl!==P) tags.push(`<span class="tag">ל־${e.ppl} סועדים</span>`);
@@ -551,7 +556,8 @@ function renderSettings(){
     const ms=s.meals[m];
     h+=`<div class="meal-set"><div class="field"><h3>${label}</h3><input type="checkbox" class="switch" data-set="meals.${m}.on" ${ms.on?'checked':''} aria-label="ארוחת ${label} פעילה"></div>`;
     if(ms.on){
-      h+=`<div class="field"><label>שעה</label><input type="time" data-set="meals.${m}.time" value="${ms.time}"></div>
+      h+=`<div class="inline"><span>באילו ימים:</span>${DOW.map((d,di)=>`<button class="chip" data-act="mealday" data-m="${m}" data-dow="${di}" aria-pressed="${ms.days.includes(di)}">${d}</button>`).join('')}</div>
+        <div class="field"><label>שעה</label><input type="time" data-set="meals.${m}.time" value="${ms.time}"></div>
         <div class="inline"><span>קבוע בכל יום:</span>${ms.fixed.filter(id=>REC[id]).map(id=>`<span class="xchip">${esc(REC[id].name)}<button data-act="rm-fixed" data-m="${m}" data-id="${id}" aria-label="הסרה">✕</button></span>`).join('')||'<span class="sub">כלום</span>'}</div>
         <div class="inline"><select data-act-change="add-fixed" data-m="${m}" aria-label="הוספת מנה קבועה"><option value="">+ הוספת מנה קבועה</option>${recipeOptions(r=>!ms.fixed.includes(r.id))}</select></div>
         <div class="field"><label>להוסיף מנה משתנה מהספרייה</label><input type="checkbox" class="switch" data-set="meals.${m}.variable" ${ms.variable?'checked':''}></div>
@@ -568,7 +574,7 @@ function renderSettings(){
     <div class="field"><label>איך מבשלים</label>${sel('lunchMode',[['pots','סירים לכמה ימים'],['daily','מנה חדשה כל יום']],s.lunchMode)}</div>
     ${s.lunchMode==='pots'?`<div class="inline"><span>ימי בישול:</span>${DOW.map((d,i)=>`<button class="chip" data-act="cookday" data-dow="${i}" aria-pressed="${s.cookDays.includes(i)}">${d}</button>`).join('')}</div>
     <div class="field"><label>כמה סירים בכל בישול</label>${sel('pots',[[1,'סיר אחד'],[2,'שני סירים'],[3,'שלושה סירים']],s.pots)}</div>
-    <p class="note">כל בישול מספיק עד יום הבישול הבא. עם שני סירים מתחלפים ביניהם, כך שלא אוכלים אותו דבר יומיים ברצף. סיר שצריך להחזיק יותר ימים ממה שהמנה מחזיקה במקרר יסומן להקפאה חלקית.</p>`:''}</section>`;
+    <p class="note">כל בישול מספיק עד יום הבישול הבא, או עד סוף ימי הצהריים שבחרת. אוכל מבושל נחשב טוב עד 4 ימים במקרר. עם שני סירים מתחלפים ביניהם, כך שלא אוכלים אותו דבר יומיים ברצף. סיר שצריך להחזיק יותר ימים ממה שהמנה מחזיקה במקרר יסומן להקפאה חלקית.</p>`:''}</section>`;
 
   const fr=s.friday;
   h+=`<section class="set"><h2>ארוחת שישי</h2>
@@ -666,6 +672,7 @@ document.addEventListener('click',ev=>{
       save(); render(); toast(pl.away?'בתיאבון אצל המארחים':'ארוחת שישי נוספה לתפריט ולקניות'); break;
     }
     case 'rm-fri': st.friday.comps=st.friday.comps.filter(x=>x!==id); save(); render(); break;
+    case 'mealday': { const d=+b.dataset.dow, ms=st.meals[m]; ms.days=ms.days.includes(d)?ms.days.filter(x=>x!==d):[...ms.days,d].sort(); save(); render(); break; }
     case 'cookday': { const d=+b.dataset.dow; st.cookDays=st.cookDays.includes(d)?st.cookDays.filter(x=>x!==d):[...st.cookDays,d].sort(); save(); render(); break; }
     case 'por': cur.por=Math.max(1,Math.min(20,cur.por+(+b.dataset.d))); drawRecipe(); break;
     case 'fav': S.fav=S.fav.includes(cur.id)?S.fav.filter(x=>x!==cur.id):[...S.fav,cur.id]; save(); drawRecipe(); render(); break;
