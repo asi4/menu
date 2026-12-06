@@ -129,6 +129,10 @@ summary{font-weight:700;cursor:pointer}
 .inline select{max-width:100%;min-width:0}
 .xchip{display:inline-flex;align-items:center;gap:4px;background:var(--basil-soft);border-radius:20px;padding:3px 4px 3px 12px;font-size:15px}
 .xchip button{border:0;background:none;width:28px;height:28px;border-radius:14px;color:var(--muted)}
+.wk-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.wk-ctl{display:flex;align-items:center;gap:2px}
+.wk-ctl span{min-width:22px;text-align:center;font-weight:700}
+.wk-ctl select{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:5px 6px;min-height:36px;margin-inline-start:4px}
 .check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 10px;margin-top:8px}
 .check-grid label{display:flex;gap:6px;align-items:center;font-size:15px}
 
@@ -191,6 +195,7 @@ function defaults(){
   return {
     settings:{
       days:7, people:2, startDow:0, wait:6, budget:500, maxTime:60, lunchMode:'pots', cookDays:[0], pots:2, meatLunch:true, specialDinners:2, majadraEvery:3,
+      weekly:[{id:'eggs',qty:1,mode:'add'},{id:'milk',qty:2,mode:'add'},{id:'protein_pudding',qty:4,mode:'add'},{id:'cucumber',qty:1,mode:'add'},{id:'tomato',qty:1,mode:'add'},{id:'cheese_sauce',qty:1,mode:'add'}],
       friday:{on:true, home:true, guests:2, comps:['mushat','fri_salads','challah']},
       stores:['rami'], exclude:['שרימפס','תמנון','לברק'],
       pantry: ING_LIST.filter(i=>i[6]&&i[6].st).map(i=>i[0]),
@@ -201,7 +206,7 @@ function defaults(){
         dinner:{on:true,days:[0,1,2,3,4,5,6],time:'19:30',fixed:['omelette','rolls','veg_cheese'],variable:false,over:{1:'pizza'}}
       }
     },
-    plan:null, fav:[], rate:{}, history:[], bought:{}, have:{}, prices:{}, tab:'menu', filter:'all'
+    plan:null, custom:{}, fav:[], rate:{}, history:[], bought:{}, have:{}, prices:{}, tab:'menu', filter:'all'
   };
 }
 function load(){
@@ -218,6 +223,7 @@ function load(){
   return d;
 }
 let S = load();
+for(const c of Object.values(S.custom||{})) ING[c.id]=c;
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('לא הצלחתי לשמור בטלפון'); } }
 
 // ---------- כלים ----------
@@ -287,7 +293,10 @@ function slotCfg(dow,m){
   return {fixed:s.fixed.filter(id=>REC[id]), variable:m==='dinner'?false:s.variable};
 }
 const unitOf = (plan,e)=> e && e.u!=null ? plan.units[e.u] : null;
-const entryIds = (plan,e)=>{ const u=unitOf(plan,e); return [...e.fixed, u&&u.id].filter(Boolean); };
+const BASES=['rice','majadra'];
+// מנה שלמה (ממולאים, פסטה, עוף עם תפוחי אדמה) מחליפה את האורז באותו יום
+const fixedOf = (plan,e)=>{ const u=unitOf(plan,e); return u&&u.id&&REC[u.id].noBase? e.fixed.filter(id=>!BASES.includes(id)) : e.fixed; };
+const entryIds = (plan,e)=>{ const u=unitOf(plan,e); return [...fixedOf(plan,e), u&&u.id].filter(Boolean); };
 const potMode = m=> m==='lunch' && S.settings.lunchMode==='pots';
 
 // ---------- כשרות ----------
@@ -322,17 +331,22 @@ function validUnit(plan,u,id,freeze=false){
 function aggregate(plan){
   const need={}, P=S.settings.people;
   const add=(id,f)=>{ for(const [g,q] of REC[id].ing) need[g]=(need[g]||0)+q*f; };
-  for(const d of plan.days) for(const e of Object.values(d.meals)) for(const id of e.fixed) add(id,(e.ppl||P)/REC[id].serv);
+  for(const d of plan.days) for(const e of Object.values(d.meals)) for(const id of fixedOf(plan,e)) add(id,(e.ppl||P)/REC[id].serv);
   for(const u of plan.units) if(u.id) add(u.id,P*u.days.length/REC[u.id].serv);
   return need;
 }
 function shopping(plan){
-  const need=aggregate(plan), items=[]; let total=0;
+  const need=aggregate(plan), items=[], weekly=new Set(); let total=0;
+  for(const w of S.settings.weekly||[]){
+    const g=ING[w.id]; if(!g||!w.qty) continue;
+    const extra=w.qty*g.pack; weekly.add(w.id);
+    need[w.id]= w.mode==='min'? Math.max(need[w.id]||0,extra) : (need[w.id]||0)+extra;
+  }
   for(const [id,q] of Object.entries(need)){
-    const g=ING[id], pantry=S.settings.pantry.includes(id), have=!!S.have[id];
+    const g=ING[id], pantry=S.settings.pantry.includes(id)&&!weekly.has(id), have=!!S.have[id];
     const packs=Math.max(1,Math.ceil(q/g.pack-0.02)), cost=packs*priceOf(id);
     if(!pantry&&!have) total+=cost;
-    items.push({id,g,q,packs,cost,pantry,have});
+    items.push({id,g,q,packs,cost,pantry,have,weekly:weekly.has(id)});
   }
   return {items,total};
 }
@@ -524,7 +538,7 @@ function renderMenu(){
       const por=u?P*u.days.length:P;
       const main=u&&u.id?[`<button class="dish main" data-act="open" data-id="${u.id}" data-por="${por}" data-days="${u.days.length}">${esc(REC[u.id].name)}</button>`]:[];
       const dishes=e.friday&&!e.fixed.length? '<span class="dish main" style="text-decoration:none">מתארחים, לא מבשלים</span>' :
-        [...main,...e.fixed.map(id=>`<button class="dish" data-act="open" data-id="${id}" data-por="${e.ppl||P}">${esc(REC[id].name)}</button>`)].join('<span class="plus">+</span>');
+        [...main,...fixedOf(plan,e).map(id=>`<button class="dish" data-act="open" data-id="${id}" data-por="${e.ppl||P}">${esc(REC[id].name)}</button>`)].join('<span class="plus">+</span>');
       const tags=[ids.length?kindTag(k):''];
       if(e.friday) tags.unshift('<span class="tag">ארוחת שישי</span>');
       if(e.special) tags.unshift('<span class="tag cook">ערב מיוחד</span>');
@@ -560,7 +574,7 @@ function renderShop(){
       const done=!!S.bought[x.id], need=fmtQty({...x.g,tsp:0},x.q);
       const amt=x.g.pack===1?`צריך ${need}, קונים ${x.packs}`:`צריך ${need}, קונים ${x.packs} × ${packLabel(x.g)}`;
       return `<div class="item ${done?'done':''}"><input type="checkbox" data-act="buy" data-id="${x.id}" ${done?'checked':''} aria-label="נקנה: ${esc(x.g.name)}">
-        <div><div class="nm">${esc(x.g.name)}</div><div class="amt">${amt}</div></div>
+        <div><div class="nm">${esc(x.g.name)}${x.weekly?' <span class="tag">קבוע</span>':''}</div><div class="amt">${amt}</div></div>
         <div class="item-side"><button class="price ${S.prices[x.id]==null?'est':''}" data-act="price" data-id="${x.id}" aria-label="עדכון מחיר">${shek(x.cost)}</button><button class="link" data-act="have" data-id="${x.id}">יש בבית</button></div></div>`;
     }).join('')+'</section>';
   }
@@ -638,6 +652,18 @@ function renderSettings(){
     <div class="field"><label>זמן הכנה מקסימלי</label>${sel('maxTime',[[0,'לא משנה'],[30,'עד 30 דקות'],[45,'עד 45 דקות'],[60,'עד שעה'],[90,'עד שעה וחצי']],s.maxTime)}</div>
     <div><label>הסופרים שלי</label><div class="check-grid">${STORES.map(([k,l])=>`<label><input type="checkbox" class="switch" data-act-change="store" value="${k}" ${s.stores.includes(k)?'checked':''}>${l}</label>`).join('')}</div></div></section>`;
 
+  const wk=s.weekly||[];
+  const aisleOpts=AISLES.map(a=>`<option>${a}</option>`).join('');
+  h+=`<section class="set"><h2>קניות קבועות בכל שבוע</h2><p class="note">הפריטים האלה נכנסים לרשימת הקניות בכל שבוע, בלי קשר לתפריט. "בנוסף" מוסיף על מה שהמתכונים צריכים. "לפחות" דואג שתהיה לפחות הכמות הזו, כולל מה שהמתכונים צריכים.</p>
+    ${wk.map((w,i)=>{const g=ING[w.id]; if(!g) return ''; return `<div class="wk-row"><div><b>${esc(g.name)}</b><div class="sub">${w.qty} × ${packLabel(g)}</div></div>
+      <div class="wk-ctl"><button class="ic" data-act="wk-dec" data-i="${i}" aria-label="פחות">−</button><span>${w.qty}</span><button class="ic" data-act="wk-inc" data-i="${i}" aria-label="יותר">+</button>
+      <select data-act-change="wk-mode" data-i="${i}" aria-label="אופן ההוספה"><option value="add" ${w.mode!=='min'?'selected':''}>בנוסף</option><option value="min" ${w.mode==='min'?'selected':''}>לפחות</option></select>
+      <button class="ic" data-act="wk-rm" data-i="${i}" aria-label="הסרת ${esc(g.name)}">✕</button></div></div>`}).join('')}
+    <div class="inline"><select id="wk-new" aria-label="מצרך להוספה"><option value="">+ בחירה מהרשימה</option>${Object.values(ING).filter(g=>!wk.some(w=>w.id===g.id)).sort((a,b)=>a.name.localeCompare(b.name,'he')).map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select><button class="btn small ghost" data-act="wk-add">הוספה</button></div>
+    <details style="padding:6px 0 0;background:none"><summary>פריט שלא ברשימה</summary>
+      <div class="inline"><input id="cu-name" placeholder="שם, למשל נייר אפייה" aria-label="שם הפריט"><select id="cu-aisle" aria-label="מחלקה">${aisleOpts}</select>
+      <input id="cu-price" type="number" min="0" step="0.1" placeholder="מחיר ₪" aria-label="מחיר משוער" style="width:96px"><button class="btn small ghost" data-act="cu-add">הוספה</button></div></details></section>`;
+
   const pantryRow=g=>`<label><input type="checkbox" class="switch" data-act-change="pantry" value="${g.id}" ${s.pantry.includes(g.id)?'checked':''}>${esc(g.name)}</label>`;
   h+=`<section class="set"><h2>תמיד יש בבית</h2><p class="note">מצרכים מסומנים לא נכנסים לרשימת הקניות ולתקציב.</p>
     <div class="check-grid">${Object.values(ING).filter(g=>g.st).map(pantryRow).join('')}</div>
@@ -678,7 +704,7 @@ function menuText(){
     const cook=plan.units.filter(u=>potMode(u.m)&&u.start===i&&u.id);
     const mj=i===0&&plan.days.some(x=>x.meals.lunch&&x.meals.lunch.fixed.includes('majadra'));
     if(cook.length) t+=`🍲 מבשלים: ${cook.map(u=>REC[u.id].name).concat(mj?['מג׳דרה']:[]).join(', ')}\n`;
-    for(const [m,l] of MEALS){ const e=d.meals[m]; if(!e) continue; if(e.friday&&!e.fixed.length){ t+=`${l}: מתארחים\n`; continue; } const u=unitOf(plan,e); const ids=[...(u&&u.id?[u.id]:[]),...e.fixed]; if(ids.length) t+=`${l}: ${ids.map(id=>REC[id].name).join(' + ')}\n`; }
+    for(const [m,l] of MEALS){ const e=d.meals[m]; if(!e) continue; if(e.friday&&!e.fixed.length){ t+=`${l}: מתארחים\n`; continue; } const u=unitOf(plan,e); const ids=[...(u&&u.id?[u.id]:[]),...fixedOf(plan,e)]; if(ids.length) t+=`${l}: ${ids.map(id=>REC[id].name).join(' + ')}\n`; }
   });
   return t;
 }
@@ -715,6 +741,17 @@ document.addEventListener('click',ev=>{
     }
     case 'rm-fri': st.friday.comps=st.friday.comps.filter(x=>x!==id); save(); render(); break;
     case 'mealday': { const d=+b.dataset.dow, ms=st.meals[m]; ms.days=ms.days.includes(d)?ms.days.filter(x=>x!==d):[...ms.days,d].sort(); save(); render(); break; }
+    case 'wk-inc': st.weekly[i].qty++; save(); render(); break;
+    case 'wk-dec': st.weekly[i].qty=Math.max(1,st.weekly[i].qty-1); save(); render(); break;
+    case 'wk-rm': st.weekly.splice(i,1); save(); render(); break;
+    case 'wk-add': { const v=$('#wk-new').value; if(v){ st.weekly.push({id:v,qty:1,mode:'add'}); save(); render(); toast(ING[v].name+' יופיע בכל רשימת קניות'); } break; }
+    case 'cu-add': {
+      const name=$('#cu-name').value.trim(), price=parseFloat($('#cu-price').value)||0;
+      if(!name){ toast('צריך לכתוב שם לפריט'); break; }
+      const id='c_'+Date.now().toString(36);
+      S.custom[id]={id,name,aisle:$('#cu-aisle').value,unit:'u',pack:1,price,un:['יח׳','יח׳']}; ING[id]=S.custom[id];
+      st.weekly.push({id,qty:1,mode:'add'}); save(); render(); toast(name+' יופיע בכל רשימת קניות'); break;
+    }
     case 'cookday': { const d=+b.dataset.dow; st.cookDays=st.cookDays.includes(d)?st.cookDays.filter(x=>x!==d):[...st.cookDays,d].sort(); save(); render(); break; }
     case 'por': cur.por=Math.max(1,Math.min(20,cur.por+(+b.dataset.d))); drawRecipe(); break;
     case 'fav': S.fav=S.fav.includes(cur.id)?S.fav.filter(x=>x!==cur.id):[...S.fav,cur.id]; save(); drawRecipe(); render(); break;
@@ -757,6 +794,7 @@ document.addEventListener('change',ev=>{
     setPath(el.dataset.set,val); save(); render(); return;
   }
   const a=el.dataset.actChange;
+  if(a==='wk-mode'){ st.weekly[+el.dataset.i].mode=el.value; save(); return; }
   if(a==='add-fri'&&el.value){ st.friday.comps.push(el.value); save(); render(); }
   if(a==='add-fixed'&&el.value){ st.meals[el.dataset.m].fixed.push(el.value); save(); render(); }
   if(a==='store'){ st.stores=el.checked?[...st.stores,el.value]:st.stores.filter(x=>x!==el.value); save(); }
