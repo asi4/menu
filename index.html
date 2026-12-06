@@ -174,7 +174,7 @@ dialog::backdrop{background:rgb(0 0 0/.45);overflow:hidden;overscroll-behavior:c
 <script src="data.js?v=2026-12-06c"></script>
 <script>
 "use strict";
-const APP_VERSION = "6.12.2026 ג׳";
+const APP_VERSION = "6.12.2026 ד׳";
 // ---------- נתונים קבועים ----------
 const ING = Object.fromEntries(ING_LIST.map(([id,name,aisle,unit,pack,price,o={}])=>[id,{id,name,aisle,unit,pack,price,...o}]));
 const REC = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
@@ -358,9 +358,14 @@ function costPerServing(r){ return r.ing.reduce((s,[id,q])=>S.settings.pantry.in
 function score(plan,u,r,need){
   const i=u.days[0], P=S.settings.people;
   let s=Math.random()*3;
-  if(S.rate[r.id]===1) s+=2.5;
+  // מנות אהובות מופיעות יותר, אבל לא בכל פעם
+  if(S.rate[r.id]===1) s+=1.5;
   if(S.rate[r.id]===-1) s-=8;
   if(S.fav.includes(r.id)) s+=1;
+  // לחיצה חוזרת על "בני שבוע חדש" מעדיפה מנות שלא הוצגו בניסיונות הקודמים
+  const rc=S.recent||[];
+  if(rc[0]&&rc[0].includes(r.id)) s-=3.5;
+  if(rc[1]&&rc[1].includes(r.id)) s-=1.5;
   s-=6*plan.units.filter(x=>x!==u&&x.id===r.id).length;
   if(S.history.flat().includes(r.id)) s-=3;
   const near=plan.units.filter(x=>x!==u&&x.m===u.m&&x.id&&(x.start===u.start||x.days.includes(i-1)));
@@ -454,6 +459,7 @@ function generate(){
   if(old && Object.keys(S.bought).length && old.start===start && !confirm('כבר סימנת פריטים ברשימת הקניות. תפריט חדש יבנה רשימה חדשה והסימונים יימחקו. להמשיך?')) return;
   // היסטוריה נשמרת רק לשבועות שעברו, כך שלחיצות חוזרות על אותו שבוע לא משפיעות עליה
   if(old && old.start!==start) S.history=[old.units.map(u=>u.id).filter(Boolean), ...S.history].slice(0,2);
+  S.recent = old && old.start===start ? [old.units.filter(u=>!u.locked).map(u=>u.id).filter(Boolean), ...(S.recent||[])].slice(0,2) : [];
   const plan={start, sig:settingsSig(), days:[], units:[], away:!st.friday.home};
   for(let i=0;i<st.days;i++){
     const dow=(st.startDow+i)%7, day={dow,meals:{}};
