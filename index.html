@@ -153,6 +153,19 @@ dialog::backdrop{background:rgb(0 0 0/.45);overflow:hidden;overscroll-behavior:c
 .portions{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600}
 .portions button{width:38px;height:38px;border-radius:19px;border:1px solid var(--line);background:var(--paper);font-size:20px}
 .dlg-foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;padding:12px 20px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}
+.fab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px));inset-inline-end:18px;width:60px;height:60px;border-radius:30px;border:0;background:var(--basil);color:var(--basil-ink);display:grid;place-items:center;box-shadow:0 4px 14px rgb(0 0 0/.25);z-index:15}
+.fab svg{width:28px;height:28px}
+.ar-label{display:block;font-weight:700;margin:12px 0 4px}
+.ar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:6px 0 10px}
+.ar-grid input,.ar-grid select{width:100%}
+.ar-grid label{display:flex;flex-direction:column;font-size:14px;font-weight:600;gap:4px}
+.ar-grid input,.ar-grid select,.dlg select,.dlg input[type=number],.ar-new input{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:7px 8px;min-height:40px;min-width:0;max-width:100%}
+.ar-check{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:600}
+textarea.search{font:inherit;resize:vertical;line-height:1.5}
+.ar-row{border-top:1px solid var(--line);padding:8px 0}
+.ar-row select{flex:1 1 160px}
+.ar-new{background:var(--basil-soft);border-radius:10px;padding:8px}
+.ar-new label{display:flex;align-items:center;gap:4px;font-size:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:12px;font-weight:600;z-index:50;width:max-content;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -168,13 +181,14 @@ dialog::backdrop{background:rgb(0 0 0/.45);overflow:hidden;overscroll-behavior:c
   <button data-act="tab" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>הגדרות</button>
 </nav>
 <dialog id="dlg" closedby="any" aria-labelledby="dlg-title"></dialog>
+<dialog id="addDlg" aria-labelledby="add-title"></dialog>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 
 <script src="data.js?v=2026-12-06c"></script>
 <script>
 "use strict";
-const APP_VERSION = "6.12.2026 ד׳";
+const APP_VERSION = "6.12.2026 ה׳";
 // ---------- נתונים קבועים ----------
 const ING = Object.fromEntries(ING_LIST.map(([id,name,aisle,unit,pack,price,o={}])=>[id,{id,name,aisle,unit,pack,price,...o}]));
 const REC = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
@@ -207,7 +221,7 @@ function defaults(){
         dinner:{on:true,days:[0,1,2,3,4,5,6],time:'19:30',fixed:['omelette','rolls','veg_cheese'],variable:false,over:{1:'pizza'}}
       }
     },
-    plan:null, custom:{}, fav:[], rate:{}, history:[], bought:{}, have:{}, prices:{}, tab:'menu', filter:'all'
+    plan:null, custom:{}, myRecipes:[], fav:[], rate:{}, history:[], bought:{}, have:{}, prices:{}, tab:'menu', filter:'all'
   };
 }
 function load(){
@@ -224,7 +238,6 @@ function load(){
   return d;
 }
 let S = load();
-for(const c of Object.values(S.custom||{})) ING[c.id]=c;
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('לא הצלחתי לשמור בטלפון'); } }
 
 // ---------- כלים ----------
@@ -362,6 +375,7 @@ function score(plan,u,r,need){
   if(S.rate[r.id]===1) s+=1.5;
   if(S.rate[r.id]===-1) s-=8;
   if(S.fav.includes(r.id)) s+=1;
+  if(r.mine) s+=1.5; // מתכון שהוספת בעצמך
   // לחיצה חוזרת על "בני שבוע חדש" מעדיפה מנות שלא הוצגו בניסיונות הקודמים
   const rc=S.recent||[];
   if(rc[0]&&rc[0].includes(r.id)) s-=3.5;
@@ -591,12 +605,13 @@ function renderShop(){
 }
 function renderRecipes(){
   const f=S.filter, q=(renderRecipes.q||'').trim();
-  const chips=[['all','הכל'],['fav','שמורים'],['lunch','צהריים'],['dinner','ערב'],['breakfast','בוקר'],['snack','נשנוש']];
-  const list=RECIPES.filter(r=>(f==='all'||(f==='fav'?S.fav.includes(r.id):r.meal.includes(f))) && (!q||r.name.includes(q)||r.ing.some(([id])=>ING[id].name.includes(q))));
+  const chips=[['all','הכל'],['fav','שמורים'],['mine','שלי'],['lunch','צהריים'],['dinner','ערב'],['breakfast','בוקר'],['snack','נשנוש']];
+  const list=RECIPES.filter(r=>(f==='all'||(f==='fav'?S.fav.includes(r.id):f==='mine'?r.mine:r.meal.includes(f))) && (!q||r.name.includes(q)||r.ing.some(([id])=>ING[id].name.includes(q))));
   $('#view').innerHTML=`<input class="search" type="search" id="rsearch" placeholder="חיפוש לפי שם או מצרך" value="${esc(q)}" aria-label="חיפוש מתכון">
     <div class="chips">${chips.map(([k,l])=>`<button class="chip" data-act="filter" data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
     ${list.length?list.map(r=>`<button class="rec-row k-${r.k}" data-act="open" data-id="${r.id}"><span><b>${S.fav.includes(r.id)?'★ ':''}${esc(r.name)}</b><small>${r.time?r.time+' דקות':'בלי הכנה'}, ${KNAME[r.k]}${isExcluded(r)?', חסום לפי ההעדפות שלך':''}</small></span>${S.rate[r.id]===1?'👍':S.rate[r.id]===-1?'👎':''}</button>`).join('')
-      :`<div class="empty"><p>${f==='fav'?'עוד לא שמרת מתכונים. פתחי מתכון ולחצי על "שמירה".':'לא נמצאו מתכונים.'}</p></div>`}`;
+      :`<div class="empty"><p>${f==='fav'?'עוד לא שמרת מתכונים. פתחי מתכון ולחצי על "שמירה".':f==='mine'?'עוד לא הוספת מתכונים. לחצי על הפלוס כדי להוסיף.':'לא נמצאו מתכונים.'}</p></div>`}
+    <div style="height:70px"></div><button class="fab" data-act="add-recipe" aria-label="הוספת מתכון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`;
   const inp=$('#rsearch'); inp.oninput=()=>{renderRecipes.q=inp.value; const pos=inp.selectionStart; renderRecipes(); const n=$('#rsearch'); n.focus(); n.setSelectionRange(pos,pos);};
 }
 function recipeOptions(filterFn, selected=''){
@@ -699,7 +714,7 @@ function drawRecipe(){
       <button class="btn small ${S.fav.includes(r.id)?'':'ghost'}" data-act="fav" aria-pressed="${S.fav.includes(r.id)}">${S.fav.includes(r.id)?'★ שמור':'☆ שמירה'}</button>
       <button class="ic ${S.rate[r.id]===1?'on':''}" data-act="rate" data-v="1" aria-label="אהבנו" aria-pressed="${S.rate[r.id]===1}">👍</button>
       <button class="ic ${S.rate[r.id]===-1?'on':''}" data-act="rate" data-v="-1" aria-label="לא אהבנו" aria-pressed="${S.rate[r.id]===-1}">👎</button></div>
-      <div class="actions" style="margin:0"><button class="btn small ghost" data-act="copy-recipe">העתקה</button>
+      <div class="actions" style="margin:0">${r.mine?`<button class="btn small ghost" data-act="edit-recipe" data-id="${r.id}">עריכה</button>`:''}<button class="btn small ghost" data-act="copy-recipe">העתקה</button>
       <form method="dialog"><button class="btn small ghost" autofocus>סגירה</button></form></div></div>`;
 }
 
@@ -789,7 +804,7 @@ document.addEventListener('click',ev=>{
       const u=URL.createObjectURL(blob), l=document.createElement('a'); l.href=u; l.download='tafrit-backup.json'; l.click(); setTimeout(()=>URL.revokeObjectURL(u),2000); break;
     }
     case 'import': $('#importFile').click(); break;
-    case 'reset': if(confirm('למחוק את כל ההגדרות, התפריט והמתכונים השמורים?')){ S=defaults(); save(); render(); } break;
+    case 'reset': if(confirm('למחוק את כל ההגדרות, התפריט, המתכונים שהוספת והמתכונים השמורים?')){ S=defaults(); mergeUserData(); save(); render(); } break;
   }
 });
 document.addEventListener('change',ev=>{
@@ -811,7 +826,7 @@ document.addEventListener('change',ev=>{
 document.addEventListener('keydown',ev=>{ if(ev.key==='Enter'&&ev.target.id==='ex-new'){ ev.preventDefault(); document.querySelector('[data-act="add-ex"]').click(); } });
 $('#importFile').addEventListener('change',async ev=>{
   const f=ev.target.files[0]; if(!f) return;
-  try{ const d=JSON.parse(await f.text()); if(!d.settings) throw 0; localStorage.setItem(KEY,JSON.stringify(d)); S=load(); render(); toast('הגיבוי נטען'); }
+  try{ const d=JSON.parse(await f.text()); if(!d.settings) throw 0; localStorage.setItem(KEY,JSON.stringify(d)); S=load(); mergeUserData(); render(); toast('הגיבוי נטען'); }
   catch(e){ toast('הקובץ הזה לא נראה כמו גיבוי של התפריט'); }
   ev.target.value='';
 });
@@ -821,6 +836,229 @@ if(!('closedBy' in HTMLDialogElement.prototype)){
   const o=e=>{const r=d.getBoundingClientRect(); return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
   d.addEventListener('pointerdown',e=>{out=o(e)}); d.addEventListener('pointerup',e=>{if(out&&o(e)) d.close()});
 }
+// ---------- הוספת מתכון משלך ----------
+const BASE_RECIPE_IDS = new Set(RECIPES.map(r=>r.id));
+function mergeUserData(){
+  for(const c of Object.values(S.custom||{})) ING[c.id]=c;
+  for(let i=RECIPES.length-1;i>=0;i--) if(!BASE_RECIPE_IDS.has(RECIPES[i].id)) RECIPES.splice(i,1);
+  for(const id of Object.keys(REC)) if(!BASE_RECIPE_IDS.has(id)) delete REC[id];
+  for(const r of S.myRecipes||[]){ RECIPES.push(r); REC[r.id]=r; }
+}
+const FINAL={'ן':'נ','ם':'מ','ץ':'צ','ף':'פ','ך':'כ'};
+const norm=t=>String(t).replace(/[ןםץףך]/g,c=>FINAL[c]).replace(/["'״׳]/g,'').toLowerCase();
+const stem=w=>{ w=norm(w); for(const suf of ['יות','ים','ות','יה','ה']) if(w.length>suf.length+2&&w.endsWith(suf)) return w.slice(0,-suf.length); return w; };
+const ALIASES={tomato:['עגבניה','עגבנייה'],cucumber:['מלפפון'],potato:['תפוח אדמה','תפוחי אדמה','תפוא','תפו"א'],pepper:['פלפל'],garlic:['שום','שן שום','שיני שום'],
+  zucchini:['קישוא','קישואים'],chicken_breast:['חזה'],chicken_thigh:['פרגית','ירכיים'],chicken_leg:['כרעיים','כרע עוף'],drumsticks:['שוקיים','שוק עוף'],
+  ground_beef:['בשר טחון','בקר טחון'],beef_stew:['בשר לבישול','בשר בקר','קוביות בשר','קוביות בקר'],ground_chicken:['עוף טחון'],
+  green_onion:['בצל ירוק'],black_pepper:['פלפל שחור'],hot_paprika:['פפריקה חריפה','צ\'ילי','צילי'],paprika:['פפריקה'],
+  cream:['שמנת'],yellow_cheese:['גבינה צהובה'],mozzarella:['מוצרלה','גבינה מגורדת'],white_cheese:['גבינה לבנה'],feta:['בולגרית','פטה'],
+  crushed_tomatoes:['עגבניות מרוסקות','עגבניות קצוצות בקופסה'],tomato_paste:['רסק'],soup_powder:['אבקת מרק','מרק עוף'],
+  breadcrumbs:['פירורי לחם','פנקו'],yeast:['שמרים'],chickpeas:['גרגרי חומוס','חומוס מבושל'],white_beans:['שעועית לבנה'],
+  red_lentils:['עדשים כתומות'],brown_lentils:['עדשים ירוקות','עדשים חומות','עדשים שחורות'],tuna:['טונה'],salmon:['סלמון'],tilapia:['אמנון','מושט','פילה דג'],
+  fish_ground:['דג טחון'],parsley:['פטרוזיליה'],cilantro:['כוסברה'],olive_oil:['שמן זית'],oil:['שמן'],eggs:['ביצה','ביצים'],silan:['סילאן','דבש תמרים'],
+  soy_sauce:['סויה'],lemon:['לימון','מיץ לימון'],orange:['תפוז'],sweet_potato:['בטטה'],eggplant:['חציל'],mushrooms:['פטריות'],spinach:['תרד'],
+  pasta:['פסטה','ספגטי','פנה'],egg_noodles:['אטריות'],tahini:['טחינה'],flour:['קמח'],rice:['אורז'],sugar:['סוכר'],salt:['מלח'],cumin:['כמון'],turmeric:['כורכום'],
+  oregano:['אורגנו'],curry:['קארי'],shawarma:['שווארמה'],garlic_powder:['אבקת שום'],coconut_milk:['חלב קוקוס'],milk:['חלב'],corn:['תירס'],olives:['זיתים'],
+  carrot:['גזר'],onion:['בצל'],broccoli:['ברוקולי'],green_beans:['שעועית ירוקה'],artichoke:['ארטישוק'],puff_pastry:['בצק עלים'],yogurt:['יוגורט'],cottage:['קוטג']};
+const CUP_G={rice:200,flour:140,sugar:200,breadcrumbs:110,oats:90,red_lentils:200,brown_lentils:200,pasta:100,granola:110};
+const UNIT_W={onion:150,tomato:120,cucumber:120,carrot:100,potato:170,sweet_potato:250,pepper:150,zucchini:150,eggplant:300,orange:200,banana:120,mushrooms:20,garlic:1,chickpeas:260,white_beans:260,tuna:120,corn:340,crushed_tomatoes:800,tomato_paste:100,coconut_milk:400,olives:300,lemon:120,parsley:60,cilantro:60,green_onion:60};
+function matcher(){
+  const keys=[];
+  for(const g of Object.values(ING)){
+    keys.push([norm(g.name),g.id]);
+    keys.push([stem(g.name.split(' ')[0]),g.id]);
+    for(const a of ALIASES[g.id]||[]) keys.push([norm(a),g.id]);
+  }
+  return keys.filter(k=>k[0].length>=2).sort((a,b)=>b[0].length-a[0].length);
+}
+const NUMW={'אחד':1,'אחת':1,'שתיים':2,'שניים':2,'שני':2,'שתי':2,'שלוש':3,'שלושה':3,'ארבע':4,'ארבעה':4,'חמש':5,'חמישה':5,'שש':6,'שישה':6};
+function parseLine(raw, keys){
+  let t=raw.replace(/^\s*[-•*·▫️]+\s*/,'').replace(/^\s*\d+[.)]\s+/,'').trim();
+  if(!t) return null;
+  const tf=t.replace(/½/g,' 0.5').replace(/¼/g,' 0.25').replace(/¾/g,' 0.75').replace(/⅓/g,' 0.33').replace(/⅔/g,' 0.67');
+  let n=null, m;
+  if((m=tf.match(/(\d+(?:[.,]\d+)?)\s*\/\s*(\d+)/))) n=parseFloat(m[1])/parseFloat(m[2]);
+  else if((m=tf.match(/(\d+(?:[.,]\d+)?)/))) n=parseFloat(m[1].replace(',','.'));
+  else { for(const [w,v] of Object.entries(NUMW)) if(new RegExp('(^|\\s)'+w+'(\\s|$)').test(tf)){ n=v; break; } }
+  if(/(^|\s)חצי(\s|$)/.test(tf)) n=n?n:0.5;
+  if(/(^|\s)רבע(\s|$)/.test(tf)) n=n?n:0.25;
+  if(/וחצי/.test(tf)) n=(n||1)+0.5;
+  const U=[['kg',/ק["״]?ג|קילו/],['g',/גרם|גר['׳]?(\s|$)|(^|\s|\d)ג['׳]/],['l',/ליטר/],['ml',/מ["״]?ל(\s|$)|מיליליטר/],['tbsp',/כפות|(^|\s)כף/],['tsp',/כפיות|כפית/],
+    ['cup',/כוסות|כוס/],['head',/ראש(\s|י)/],['clove',/שיני|(^|\s)שן(\s|$)/],['bunch',/צרור|חופן/],['can',/קופס|פחית|פחיות|שימורים/],['pack',/חבילה|חבילת|שקית|אריזה|אריזת|מגש|תבנית/],['pinch',/קורט|לפי הטעם|מעט/]];
+  let unit=null; for(const [u,re] of U) if(re.test(tf)){ unit=u; break; }
+  // התאמה רק מתחילת מילה (אפשר עם ו/ה/ב/ל לפני), כדי ש"כפית" לא תזוהה כ"פיתה"
+  const nt=' '+norm(tf).replace(/[^\u0590-\u05FFa-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ';
+  let id=null;
+  if(/\sמימ(\s|$)/.test(nt)||/\sקרח\s/.test(nt)) id='';
+  else for(const [k,kid] of keys) if(nt.includes(' '+k)||[' ו',' ה',' ב',' ל'].some(pf=>nt.includes(pf+k))){ id=kid; break; }
+  let name=t.replace(/[\d.,/½¼¾⅓⅔]+/g,' ');
+  for(const [,re] of U) name=name.replace(re,' ');
+  name=name.replace(/(^|\s)(של|חצי|רבע|וחצי)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
+  return {raw:t, n, unit, id, name};
+}
+function toQty(g,n,unit){
+  const c=n==null?1:n;
+  if(g.unit==='g'){
+    return ({kg:c*1000,g:c,ml:c,l:c*1000,tbsp:c*(g.tsp?g.tsp*3:12),tsp:c*(g.tsp||4),cup:c*(CUP_G[g.id]||150),can:c*g.pack,pack:c*g.pack,pinch:(g.tsp||3)*0.25,bunch:c*30,clove:c*5,head:c*50})[unit] ?? (n==null&&g.st?(g.tsp||3)*0.5:c*(UNIT_W[g.id]||100));
+  }
+  if(g.unit==='ml'){
+    return ({ml:c,l:c*1000,g:c,kg:c*1000,tbsp:c*(g.tsp?g.tsp*3:15),tsp:c*(g.tsp||5),cup:c*240,can:c*g.pack,pack:c*g.pack,pinch:2})[unit] ?? (n==null&&g.st?10:c*g.pack);
+  }
+  if(g.id==='garlic') return ({head:c*10,clove:c,tbsp:c*3,tsp:c})[unit] ?? c;
+  return ({g:c/(UNIT_W[g.id]||100),kg:c*1000/(UNIT_W[g.id]||100),tbsp:c*0.15,tsp:c*0.05,cup:c,pinch:0.1})[unit] ?? c;
+}
+function guessKind(ids){
+  const gs=ids.map(id=>ING[id]).filter(Boolean);
+  const meat=gs.some(g=>g.aisle==='בשר ועוף');
+  const dairy=gs.some(g=>g.id!=='eggs'&&(g.aisle==='מוצרי חלב וביצים'||(g.syn||[]).includes('חלב')));
+  return meat?'meat':dairy?'dairy':'parve';
+}
+function guessProtein(ids,k){
+  const gs=ids.map(id=>ING[id]).filter(Boolean);
+  if(gs.some(g=>g.aisle==='בשר ועוף'&&/עוף|פרגיות/.test(g.name+(g.syn||[]).join()))) return 'chicken';
+  if(gs.some(g=>g.aisle==='בשר ועוף')) return 'beef';
+  if(gs.some(g=>g.aisle==='דגים'||g.id==='tuna')) return 'fish';
+  if(gs.some(g=>(g.syn||[]).includes('קטניות'))) return 'legumes';
+  if(k==='dairy') return 'dairy';
+  if(gs.some(g=>g.id==='eggs')) return 'eggs';
+  return 'veg';
+}
+const UNIT_LABEL={g:'גרם',ml:'מ״ל',u:'יח׳'};
+const PROTEINS=[['chicken','עוף'],['beef','בשר בקר'],['fish','דג'],['eggs','ביצים'],['legumes','קטניות'],['dairy','מוצרי חלב'],['veg','ירקות'],['fruit','פירות']];
+let draft=null;
+function newDraft(){ return {id:null,name:'',meal:['lunch'],serv:4,time:30,keep:3,freeze:false,noBase:false,k:'',p:'',ingText:'',stepsText:'',rows:[]}; }
+function openAdd(id){
+  const r=id&&REC[id];
+  draft=newDraft();
+  if(r){
+    Object.assign(draft,{id:r.id,name:r.name,meal:[...r.meal],serv:r.serv,time:r.time,keep:r.keep,freeze:(r.tags||[]).includes('מקפיא'),noBase:!!r.noBase,k:r.k,p:r.p||'',
+      stepsText:r.steps.join('\n'),rows:r.ing.map(([gid,q])=>({raw:ingLine(ING[gid],q),id:gid,qty:Math.round(q*100)/100}))});
+    draft.ingText=draft.rows.map(x=>x.raw).join('\n');
+  }
+  drawAdd(); const d=$('#addDlg'); if(!d.open) d.showModal();
+}
+function parseDraft(){
+  const keys=matcher();
+  draft.rows=draft.ingText.split('\n').map(l=>parseLine(l,keys)).filter(Boolean).map(p=>{
+    const g=p.id&&ING[p.id];
+    if(p.id==='') return {raw:p.raw,id:'',qty:0};
+    return g? {raw:p.raw,id:p.id,qty:Math.round(toQty(g,p.n,p.unit)*100)/100}
+      : {raw:p.raw,id:'__new',qty:p.n||1,nw:{name:p.name||p.raw,aisle:'יבשים ושימורים',unit:/kg|g/.test(p.unit||'')?'g':/ml|l/.test(p.unit||'')?'ml':'u',pack:1,price:10}};
+  });
+  for(const x of draft.rows) if(x.nw){ if(x.nw.unit==='g'){ x.nw.pack=500; if(p_unitIsKg(x.raw)) x.qty*=1000; } if(x.nw.unit==='ml'){ x.nw.pack=1000; if(/ליטר/.test(x.raw)) x.qty*=1000; } }
+  const ids=draft.rows.map(x=>x.id).filter(id=>ING[id]);
+  if(!draft.k) draft.k=guessKind(ids);
+  if(!draft.p) draft.p=guessProtein(ids,draft.k);
+}
+const p_unitIsKg=t=>/ק["״]?ג|קילו/.test(t);
+function ingOptions(sel){
+  const list=Object.values(ING).sort((a,b)=>a.name.localeCompare(b.name,'he'));
+  return `<option value="">לא לקנות (מים וכדומה)</option><option value="__new" ${sel==='__new'?'selected':''}>+ מצרך חדש</option>`+list.map(g=>`<option value="${g.id}" ${g.id===sel?'selected':''}>${esc(g.name)}</option>`).join('');
+}
+function rowHTML(x,i){
+  const g=ING[x.id];
+  let h=`<div class="ar-row"><div class="sub">${esc(x.raw)}</div><div class="inline" style="margin:4px 0">
+    <select data-row="${i}" data-f="id" aria-label="מצרך">${ingOptions(x.id)}</select>`;
+  if(x.id) h+=`<input type="number" min="0" step="any" data-row="${i}" data-f="qty" value="${x.qty}" aria-label="כמות" style="width:84px"><span>${UNIT_LABEL[g?g.unit:x.nw.unit]}</span>`;
+  h+=`</div>`;
+  if(x.id==='__new') h+=`<div class="inline ar-new"><input data-row="${i}" data-f="nw.name" value="${esc(x.nw.name)}" aria-label="שם המצרך" placeholder="שם המצרך">
+    <select data-row="${i}" data-f="nw.aisle" aria-label="מחלקה">${AISLES.map(a=>`<option ${a===x.nw.aisle?'selected':''}>${a}</option>`).join('')}</select>
+    <select data-row="${i}" data-f="nw.unit" aria-label="נמדד ב">${Object.entries(UNIT_LABEL).map(([k,l])=>`<option value="${k}" ${k===x.nw.unit?'selected':''}>${l}</option>`).join('')}</select>
+    <label>אריזה של <input type="number" min="0" step="any" data-row="${i}" data-f="nw.pack" value="${x.nw.pack}" style="width:70px"> ${UNIT_LABEL[x.nw.unit]}</label>
+    <label>מחיר ₪ <input type="number" min="0" step="0.1" data-row="${i}" data-f="nw.price" value="${x.nw.price}" style="width:70px"></label></div>`;
+  return h+`</div>`;
+}
+function drawAdd(){
+  const d=draft, mealChips=MEALS.map(([m,l])=>`<button type="button" class="chip" data-act="ar-meal" data-m="${m}" aria-pressed="${d.meal.includes(m)}">${l}</button>`).join('');
+  $('#addDlg').innerHTML=`<div class="dlg"><h1 id="add-title">${d.id?'עריכת מתכון':'מתכון חדש'}</h1>
+    <label class="ar-label" for="ar-name">שם המתכון</label><input id="ar-name" class="search" data-d="name" value="${esc(d.name)}" placeholder="למשל: קציצות של סבתא">
+    <span class="ar-label">מתאים ל</span><div class="chips">${mealChips}</div>
+    <div class="ar-grid">
+      <label>מנות <input type="number" min="1" max="30" data-d="serv" value="${d.serv}"></label>
+      <label>זמן הכנה (דק׳) <input type="number" min="0" data-d="time" value="${d.time}"></label>
+      <label>מחזיק במקרר <select data-d="keep">${[[0,'אוכלים מיד'],[1,'יום'],[2,'יומיים'],[3,'3 ימים'],[4,'4 ימים']].map(([v,l])=>`<option value="${v}" ${+d.keep===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    </div>
+    <label class="ar-check"><input type="checkbox" class="switch" data-d="freeze" ${d.freeze?'checked':''}> אפשר להקפיא</label>
+    <label class="ar-check"><input type="checkbox" class="switch" data-d="noBase" ${d.noBase?'checked':''}> מנה שלמה, בלי אורז בצד</label>
+    <h2>מצרכים</h2><p class="muted">שורה לכל מצרך, כמו במאקו: "500 גרם בשר טחון", "2 כפות שמן", "בצל גדול".</p>
+    <textarea id="ar-ing" data-d="ingText" rows="7" class="search" placeholder="הדביקי כאן את רשימת המצרכים">${esc(d.ingText)}</textarea>
+    <button type="button" class="btn small" data-act="ar-parse">זיהוי מצרכים</button>
+    <div id="ar-rows">${d.rows.length?`<p class="muted" style="margin-top:10px">בדקי שכל שורה זוהתה נכון. הכמות היא לכל המתכון (${d.serv} מנות).</p>`+d.rows.map(rowHTML).join(''):''}</div>
+    <h2>אופן ההכנה</h2><textarea data-d="stepsText" rows="6" class="search" placeholder="שורה לכל שלב">${esc(d.stepsText)}</textarea>
+    <h2>כשרות וסוג</h2><div class="chips">${['meat','dairy','parve'].map(k=>`<button type="button" class="chip" data-act="ar-k" data-k="${k}" aria-pressed="${d.k===k}">${KNAME[k]}</button>`).join('')}</div>
+    <label>חלבון עיקרי <select data-d="p">${PROTEINS.map(([v,l])=>`<option value="${v}" ${d.p===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <p class="muted">כשרות וחלבון מזוהים אוטומטית מהמצרכים. כדאי לבדוק. בצהריים נכנסות רק מנות עם עוף, בשר או דג.</p>
+    </div>
+    <div class="dlg-foot">${d.id?`<button class="btn small ghost" data-act="ar-del">מחיקת המתכון</button>`:'<span></span>'}
+      <div class="actions" style="margin:0"><button class="btn small ghost" data-act="ar-cancel">ביטול</button><button class="btn small" data-act="ar-save">שמירת המתכון</button></div></div>`;
+}
+function saveDraft(){
+  const d=draft;
+  if(!d.name.trim()) return toast('צריך לתת שם למתכון');
+  if(!d.meal.length) return toast('צריך לבחור לפחות ארוחה אחת');
+  if(!d.rows.length && d.ingText.trim()) parseDraft();
+  const rows=d.rows.filter(x=>x.id&&x.qty>0);
+  if(!rows.length) return toast('צריך לפחות מצרך אחד. הדביקי מצרכים ולחצי "זיהוי מצרכים"');
+  if(!d.k) return toast('צריך לבחור בשרי, חלבי או פרווה');
+  const ing=[];
+  for(const x of rows){
+    let id=x.id;
+    if(id==='__new'){
+      if(!x.nw.name.trim()) return toast('יש מצרך חדש בלי שם');
+      id='c_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+      S.custom[id]={id,name:x.nw.name.trim(),aisle:x.nw.aisle,unit:x.nw.unit,pack:+x.nw.pack||1,price:+x.nw.price||0,un:['יח׳','יח׳']};
+      ING[id]=S.custom[id];
+    }
+    ing.push([id,+x.qty]);
+  }
+  const r={id:d.id||'my_'+Date.now().toString(36),name:d.name.trim(),meal:d.meal,role:'main',k:d.k,serv:+d.serv||4,time:+d.time||0,keep:+d.keep,p:d.p||guessProtein(ing.map(x=>x[0]),d.k),
+    noBase:d.noBase,tags:['שלי',...(d.freeze?['מקפיא']:[])],ing,steps:d.stepsText.split('\n').map(l=>l.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean),mine:true};
+  S.myRecipes=(S.myRecipes||[]).filter(x=>x.id!==r.id).concat(r);
+  mergeUserData(); save(); $('#addDlg').close(); draft=null;
+  S.tab='recipes'; S.filter='mine'; render(); toast('המתכון נשמר ויופיע בתפריטים הבאים');
+}
+function deleteMine(id){
+  if(!confirm('למחוק את המתכון?')) return;
+  S.myRecipes=(S.myRecipes||[]).filter(r=>r.id!==id);
+  S.fav=S.fav.filter(x=>x!==id); delete S.rate[id];
+  const st=S.settings;
+  for(const ms of Object.values(st.meals)){ ms.fixed=ms.fixed.filter(x=>x!==id); for(const k in ms.over) if(ms.over[k]===id) delete ms.over[k]; }
+  st.friday.comps=st.friday.comps.filter(x=>x!==id);
+  mergeUserData();
+  if(S.plan){ S.plan.days.forEach(d=>Object.values(d.meals).forEach(e=>e.fixed=e.fixed.filter(x=>REC[x]))); S.plan.units.forEach(u=>{ if(u.id===id) u.id=null; }); fillEmpty(S.plan); }
+  save(); const dl=$('#addDlg'); if(dl.open) dl.close(); const d2=$('#dlg'); if(d2.open) d2.close(); render(); toast('המתכון נמחק');
+}
+document.addEventListener('input',ev=>{
+  const el=ev.target; if(!draft||!el.closest('#addDlg')) return;
+  if(el.dataset.d){ draft[el.dataset.d]= el.type==='checkbox'?el.checked:el.value; return; }
+  if(el.dataset.row!=null && el.tagName==='INPUT'){ const x=draft.rows[+el.dataset.row], f=el.dataset.f; if(f.startsWith('nw.')) x.nw[f.slice(3)]=el.value; else x[f]=el.value; }
+});
+document.addEventListener('change',ev=>{
+  const el=ev.target; if(!draft||!el.closest('#addDlg')) return;
+  if(el.dataset.d){ draft[el.dataset.d]= el.type==='checkbox'?el.checked:el.value; return; }
+  if(el.dataset.row!=null && el.tagName==='SELECT'){
+    const x=draft.rows[+el.dataset.row], f=el.dataset.f;
+    if(f==='id'){ x.id=el.value; if(el.value==='__new'&&!x.nw) x.nw={name:x.raw,aisle:'יבשים ושימורים',unit:'u',pack:1,price:10}; }
+    else x.nw[f.slice(3)]=el.value;
+    $('#ar-rows').innerHTML=`<p class="muted" style="margin-top:10px">בדקי שכל שורה זוהתה נכון. הכמות היא לכל המתכון (${draft.serv} מנות).</p>`+draft.rows.map(rowHTML).join('');
+  }
+},true);
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]'); if(!b) return;
+  const a=b.dataset.act;
+  if(a==='add-recipe') openAdd();
+  if(a==='edit-recipe'){ $('#dlg').close(); openAdd(b.dataset.id); }
+  if(a==='del-recipe') deleteMine(b.dataset.id);
+  if(!draft) return;
+  if(a==='ar-meal'){ const m=b.dataset.m; draft.meal=draft.meal.includes(m)?draft.meal.filter(x=>x!==m):[...draft.meal,m]; b.setAttribute('aria-pressed',draft.meal.includes(m)); }
+  if(a==='ar-k'){ draft.k=b.dataset.k; b.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b)); }
+  if(a==='ar-parse'){ if(!draft.ingText.trim()) return toast('הדביקי קודם את רשימת המצרכים'); draft.k=''; draft.p=''; parseDraft(); drawAdd(); setTimeout(()=>$('#ar-rows').scrollIntoView({block:'start'}),50); }
+  if(a==='ar-save') saveDraft();
+  if(a==='ar-del') deleteMine(draft.id);
+  if(a==='ar-cancel'){ $('#addDlg').close(); draft=null; }
+});
+
+mergeUserData();
 render();
 </script>
 </body>
