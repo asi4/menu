@@ -185,10 +185,10 @@ textarea.search{font:inherit;resize:vertical;line-height:1.5}
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 
-<script src="data.js?v=2026-12-06d"></script>
+<script src="data.js?v=2026-12-06g"></script>
 <script>
 "use strict";
-const APP_VERSION = "6.12.2026 ו׳";
+const APP_VERSION = "6.12.2026 ט׳";
 // ---------- נתונים קבועים ----------
 const ING = Object.fromEntries(ING_LIST.map(([id,name,aisle,unit,pack,price,o={}])=>[id,{id,name,aisle,unit,pack,price,...o}]));
 const REC = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
@@ -345,7 +345,7 @@ function validUnit(plan,u,id,freeze=false){
 function aggregate(plan){
   const need={}, P=S.settings.people;
   const add=(id,f)=>{ for(const [g,q] of REC[id].ing) need[g]=(need[g]||0)+q*f; };
-  for(const d of plan.days) for(const e of Object.values(d.meals)) for(const id of fixedOf(plan,e)) add(id,(e.ppl||P)/REC[id].serv);
+  for(const d of plan.days) for(const e of Object.values(d.meals)) for(const id of fixedOf(plan,e)) add(id,REC[id].fixedQty?1:(e.ppl||P)/REC[id].serv);
   for(const u of plan.units) if(u.id) add(u.id,P*u.days.length/REC[u.id].serv);
   return need;
 }
@@ -699,7 +699,7 @@ function renderSettings(){
 
 // ---------- חלון מתכון ----------
 let cur={id:null,por:2};
-function openRecipe(id,por,days){ cur={id,por:por||S.settings.people,days:days||0}; drawRecipe(); const d=$('#dlg'); if(!d.open) d.showModal(); }
+function openRecipe(id,por,days){ cur={id,por:REC[id]&&REC[id].fixedQty?REC[id].serv:(por||S.settings.people),days:days||0}; drawRecipe(); const d=$('#dlg'); if(!d.open) d.showModal(); }
 function recipeLines(r,por){ return r.ing.map(([id,q])=>ingLine(ING[id],q*por/r.serv)); }
 function drawRecipe(){
   const r=REC[cur.id];
@@ -709,6 +709,7 @@ function drawRecipe(){
     ${cur.days>1&&cur.por===S.settings.people*cur.days?`<p class="muted">כמות לסיר שמספיק ל־${cur.days} ימים, ל־${S.settings.people} אנשים.</p>`:''}
     <h2>מצרכים</h2><ul>${recipeLines(r,cur.por).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
     <h2>אופן ההכנה</h2><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    ${r.src?`<p><a href="${esc(r.src)}" target="_blank" rel="noopener" style="color:var(--basil);font-weight:700">למתכון המקורי ב־mako ↗</a></p>`:''}
     <p class="muted">עלות משוערת למנה: ${shek(costPerServing(r))}</p></div>
     <div class="dlg-foot"><div class="actions" style="margin:0">
       <button class="btn small ${S.fav.includes(r.id)?'':'ghost'}" data-act="fav" aria-pressed="${S.fav.includes(r.id)}">${S.fav.includes(r.id)?'★ שמור':'☆ שמירה'}</button>
@@ -742,7 +743,7 @@ function shopText(){
 }
 function recipeText(){
   const r=REC[cur.id];
-  return `*${r.name}*\n${cur.por} מנות, ${r.time?r.time+' דקות':'בלי הכנה'}, ${KNAME[r.k]}\n\n*מצרכים*\n${recipeLines(r,cur.por).map(l=>'• '+l).join('\n')}\n\n*אופן ההכנה*\n${r.steps.map((s,i)=>(i+1)+'. '+s).join('\n')}`;
+  return `*${r.name}*\n${cur.por} מנות, ${r.time?r.time+' דקות':'בלי הכנה'}, ${KNAME[r.k]}\n\n*מצרכים*\n${recipeLines(r,cur.por).map(l=>'• '+l).join('\n')}\n\n*אופן ההכנה*\n${r.steps.map((s,i)=>(i+1)+'. '+s).join('\n')}${r.src?'\n\nהמתכון המקורי: '+r.src:''}`;
 }
 
 // ---------- אירועים ----------
