@@ -171,9 +171,10 @@ dialog::backdrop{background:rgb(0 0 0/.45);overflow:hidden;overscroll-behavior:c
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 
-<script src="data.js"></script>
+<script src="data.js?v=2026-12-06c"></script>
 <script>
 "use strict";
+const APP_VERSION = "6.12.2026 ג׳";
 // ---------- נתונים קבועים ----------
 const ING = Object.fromEntries(ING_LIST.map(([id,name,aisle,unit,pack,price,o={}])=>[id,{id,name,aisle,unit,pack,price,...o}]));
 const REC = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
@@ -670,7 +671,8 @@ function renderSettings(){
     <details style="padding:10px 0 0;background:none"><summary>עוד מצרכים</summary><div class="check-grid">${Object.values(ING).filter(g=>!g.st).map(pantryRow).join('')}</div></details></section>`;
 
   h+=`<section class="set"><h2>גיבוי</h2><p class="note">הכול נשמר בדפדפן של הטלפון הזה. גיבוי לקובץ מאפשר להעביר לטלפון אחר.</p>
-    <div class="actions"><button class="btn small ghost" data-act="export">שמירת גיבוי</button><button class="btn small ghost" data-act="import">טעינת גיבוי</button><button class="btn small ghost" data-act="reset">איפוס הכול</button></div></section>`;
+    <div class="actions"><button class="btn small ghost" data-act="export">שמירת גיבוי</button><button class="btn small ghost" data-act="import">טעינת גיבוי</button><button class="btn small ghost" data-act="reset">איפוס הכול</button></div></section>
+    <p class="note" style="text-align:center">גרסה ${APP_VERSION}, ${RECIPES.length} מתכונים</p>`;
   $('#view').innerHTML=h;
 }
 
