@@ -80,6 +80,8 @@ main{padding:16px 18px calc(96px + env(safe-area-inset-bottom,0px))}
 .ic{width:40px;height:40px;border:0;border-radius:10px;background:transparent;display:grid;place-items:center;color:var(--muted)}
 .ic svg{width:22px;height:22px}
 .ic.on{background:var(--basil-soft);color:var(--basil)}
+.ds-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
+.ds-card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:16px;border-inline-start:5px solid var(--yolk)}
 .cookplan{background:var(--basil);color:var(--basil-ink);border-radius:16px;padding:14px 16px;margin-bottom:22px}
 .cookplan h2{font-size:22px;margin-bottom:8px}
 .cookplan .cook-day{display:grid;grid-template-columns:96px 1fr;gap:8px;padding:6px 0;border-top:1px solid rgb(255 255 255/.25)}
@@ -185,10 +187,10 @@ textarea.search{font:inherit;resize:vertical;line-height:1.5}
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 
-<script src="data.js?v=2026-12-06g"></script>
+<script src="data.js?v=2026-12-17a"></script>
 <script>
 "use strict";
-const APP_VERSION = "6.12.2026 ט׳";
+const APP_VERSION = "17.12.2026 א׳";
 // ---------- נתונים קבועים ----------
 const ING = Object.fromEntries(ING_LIST.map(([id,name,aisle,unit,pack,price,o={}])=>[id,{id,name,aisle,unit,pack,price,...o}]));
 const REC = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
@@ -347,6 +349,7 @@ function aggregate(plan){
   const add=(id,f)=>{ for(const [g,q] of REC[id].ing) need[g]=(need[g]||0)+q*f; };
   for(const d of plan.days) for(const e of Object.values(d.meals)) for(const id of fixedOf(plan,e)) add(id,REC[id].fixedQty?1:(e.ppl||P)/REC[id].serv);
   for(const u of plan.units) if(u.id) add(u.id,P*u.days.length/REC[u.id].serv);
+  for(const id of plan.desserts||[]) if(REC[id]) add(id,1);
   return need;
 }
 function shopping(plan){
@@ -474,7 +477,7 @@ function generate(){
   // היסטוריה נשמרת רק לשבועות שעברו, כך שלחיצות חוזרות על אותו שבוע לא משפיעות עליה
   if(old && old.start!==start) S.history=[old.units.map(u=>u.id).filter(Boolean), ...S.history].slice(0,2);
   S.recent = old && old.start===start ? [old.units.filter(u=>!u.locked).map(u=>u.id).filter(Boolean), ...(S.recent||[])].slice(0,2) : [];
-  const plan={start, sig:settingsSig(), days:[], units:[], away:!st.friday.home};
+  const plan={start, sig:settingsSig(), days:[], units:[], away:!st.friday.home, desserts: old&&old.start===start ? (old.desserts||[]).filter(id=>REC[id]) : []};
   for(let i=0;i<st.days;i++){
     const dow=(st.startDow+i)%7, day={dow,meals:{}};
     for(const [m] of MEALS){
@@ -543,7 +546,8 @@ function renderMenu(){
   const P=S.settings.people, plan=S.plan;
   let h='';
   if(plan.sig!==settingsSig()) h+=`<div class="banner">ההגדרות השתנו מאז שהתפריט נבנה. כדי שהשינוי ייכנס, בני שבוע חדש.</div>`;
-  h+=`<div class="actions"><button class="btn" data-act="gen">בני שבוע חדש</button><button class="btn ghost" data-act="copy-menu">העתקת התפריט</button></div>`;
+  h+=`<div class="actions"><button class="btn" data-act="gen">בני שבוע חדש</button><button class="btn ghost" data-act="copy-menu">העתקת התפריט</button><button class="btn ghost" data-act="dessert">🍰 קינוח לשבת</button></div>`;
+  if((plan.desserts||[]).length) h+=`<section class="ds-card"><b>🍰 הקינוח לשבת</b>${plan.desserts.map(id=>`<div class="ds-row"><button class="dish main" data-act="open" data-id="${id}">${esc(REC[id].name)}</button><button class="ic" data-act="ds-rm" data-id="${id}" aria-label="הסרת הקינוח">✕</button></div>`).join('')}<div class="sub">המצרכים כבר ברשימת הקניות.</div></section>`;
   const ses=cookSessions();
   if(ses.length){
     h+=`<section class="cookplan"><h2>מבשלים ${ses.length===1?'פעם אחת':ses.length===2?'פעמיים':ses.length+' פעמים'} השבוע</h2>`+
@@ -605,7 +609,7 @@ function renderShop(){
 }
 function renderRecipes(){
   const f=S.filter, q=(renderRecipes.q||'').trim();
-  const chips=[['all','הכל'],['fav','שמורים'],['mine','שלי'],['lunch','צהריים'],['dinner','ערב'],['breakfast','בוקר'],['snack','נשנוש']];
+  const chips=[['all','הכל'],['fav','שמורים'],['mine','שלי'],['lunch','צהריים'],['dinner','ערב'],['breakfast','בוקר'],['snack','נשנוש'],['dessert','קינוחים']];
   const list=RECIPES.filter(r=>(f==='all'||(f==='fav'?S.fav.includes(r.id):f==='mine'?r.mine:r.meal.includes(f))) && (!q||r.name.includes(q)||r.ing.some(([id])=>ING[id].name.includes(q))));
   $('#view').innerHTML=`<input class="search" type="search" id="rsearch" placeholder="חיפוש לפי שם או מצרך" value="${esc(q)}" aria-label="חיפוש מתכון">
     <div class="chips">${chips.map(([k,l])=>`<button class="chip" data-act="filter" data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
@@ -703,7 +707,13 @@ function openRecipe(id,por,days){ cur={id,por:REC[id]&&REC[id].fixedQty?REC[id].
 function recipeLines(r,por){ return r.ing.map(([id,q])=>ingLine(ING[id],q*por/r.serv)); }
 function drawRecipe(){
   const r=REC[cur.id];
-  $('#dlg').innerHTML=`<div class="dlg"><h1 id="dlg-title">${esc(r.name)}</h1>
+  const inPlan=S.plan&&(S.plan.desserts||[]).includes(r.id);
+  const dsTop=cur.dessert?`<div class="chips" style="margin-bottom:10px">${[['all','הכל'],['parve','פרווה'],['dairy','חלבי']].map(([k,l])=>`<button class="chip" data-act="ds-filter" data-k="${k}" aria-pressed="${(S.dessertK||'all')===k}">${l}</button>`).join('')}<button class="chip" data-act="ds-next">🎲 עוד אחד</button></div>`:'';
+  const dsFoot=cur.dessert?`<div class="dlg-foot"><div class="actions" style="margin:0">
+      <button class="btn small" data-act="ds-add" ${inPlan?'disabled':''}>${inPlan?'✓ ברשימת הקניות':'הוספה לרשימת הקניות'}</button></div>
+      <div class="actions" style="margin:0"><button class="btn small ghost" data-act="copy-recipe">העתקת המתכון</button><button class="btn small ghost" data-act="copy-ings">העתקת המצרכים</button>
+      <form method="dialog"><button class="btn small ghost">סגירה</button></form></div></div>`:'';
+  $('#dlg').innerHTML=`<div class="dlg">${dsTop}<h1 id="dlg-title">${esc(r.name)}</h1>
     <div class="tags">${kindTag(r.k)}<span class="tag">${r.time?r.time+' דקות'+(r.active?`, מתוכן ${r.active} עבודה`:''):'בלי הכנה'}</span>${r.keep>=2?`<span class="tag">מחזיק ${r.keep} ימים במקרר</span>`:''}${(r.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
     <div class="portions"><button data-act="por" data-d="-1" aria-label="פחות מנות">−</button><span>${cur.por} מנות</span><button data-act="por" data-d="1" aria-label="יותר מנות">+</button></div>
     ${cur.days>1&&cur.por===S.settings.people*cur.days?`<p class="muted">כמות לסיר שמספיק ל־${cur.days} ימים, ל־${S.settings.people} אנשים.</p>`:''}
@@ -711,12 +721,23 @@ function drawRecipe(){
     <h2>אופן ההכנה</h2><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
     ${r.src?`<p><a href="${esc(r.src)}" target="_blank" rel="noopener" style="color:var(--basil);font-weight:700">למתכון המקורי ב־mako ↗</a></p>`:''}
     <p class="muted">עלות משוערת למנה: ${shek(costPerServing(r))}</p></div>
-    <div class="dlg-foot"><div class="actions" style="margin:0">
+    ${cur.dessert?dsFoot:`<div class="dlg-foot"><div class="actions" style="margin:0">
       <button class="btn small ${S.fav.includes(r.id)?'':'ghost'}" data-act="fav" aria-pressed="${S.fav.includes(r.id)}">${S.fav.includes(r.id)?'★ שמור':'☆ שמירה'}</button>
       <button class="ic ${S.rate[r.id]===1?'on':''}" data-act="rate" data-v="1" aria-label="אהבנו" aria-pressed="${S.rate[r.id]===1}">👍</button>
       <button class="ic ${S.rate[r.id]===-1?'on':''}" data-act="rate" data-v="-1" aria-label="לא אהבנו" aria-pressed="${S.rate[r.id]===-1}">👎</button></div>
       <div class="actions" style="margin:0">${r.mine?`<button class="btn small ghost" data-act="edit-recipe" data-id="${r.id}">עריכה</button>`:''}<button class="btn small ghost" data-act="copy-recipe">העתקה</button>
-      <form method="dialog"><button class="btn small ghost" autofocus>סגירה</button></form></div></div>`;
+      <form method="dialog"><button class="btn small ghost" autofocus>סגירה</button></form></div></div>`}`;
+}
+function pickDessert(){
+  const k=S.dessertK||'all';
+  const pool=RECIPES.filter(r=>r.role==='dessert'&&(k==='all'||r.k===k)&&!isExcluded(r));
+  if(!pool.length) return toast('אין קינוחים שמתאימים לסינון');
+  const seen=(S.dsSeen||[]).slice(0,Math.max(0,pool.length-1));
+  const fresh=pool.filter(r=>!seen.includes(r.id)&&r.id!==cur.id);
+  const list=fresh.length?fresh:pool;
+  const r=list[Math.floor(Math.random()*list.length)];
+  S.dsSeen=[r.id,...(S.dsSeen||[]).filter(x=>x!==r.id)].slice(0,8); save();
+  cur={id:r.id,por:r.serv,days:0,dessert:true}; drawRecipe(); const d=$('#dlg'); if(!d.open) d.showModal();
 }
 
 // ---------- טקסטים לוואטסאפ ----------
@@ -728,6 +749,7 @@ function menuText(){
     const cook=plan.units.filter(u=>potMode(u.m)&&u.start===i&&u.id);
     const mj=i===0&&plan.days.some(x=>x.meals.lunch&&x.meals.lunch.fixed.includes('majadra'));
     if(cook.length) t+=`🍲 מבשלים: ${cook.map(u=>REC[u.id].name).concat(mj?['מג׳דרה']:[]).join(', ')}\n`;
+    if(d.dow===5&&(plan.desserts||[]).length) t+=`🍰 קינוח לשבת: ${plan.desserts.map(id=>REC[id].name).join(', ')}\n`;
     for(const [m,l] of MEALS){ const e=d.meals[m]; if(!e) continue; if(e.friday&&!e.fixed.length){ t+=`${l}: מתארחים\n`; continue; } const u=unitOf(plan,e); const ids=[...(u&&u.id?[u.id]:[]),...fixedOf(plan,e)]; if(ids.length) t+=`${l}: ${ids.map(id=>REC[id].name).join(' + ')}\n`; }
   });
   return t;
@@ -780,6 +802,15 @@ document.addEventListener('click',ev=>{
     case 'por': cur.por=Math.max(1,Math.min(20,cur.por+(+b.dataset.d))); drawRecipe(); break;
     case 'fav': S.fav=S.fav.includes(cur.id)?S.fav.filter(x=>x!==cur.id):[...S.fav,cur.id]; save(); drawRecipe(); render(); break;
     case 'rate': { const v=+b.dataset.v; if(S.rate[cur.id]===v) delete S.rate[cur.id]; else S.rate[cur.id]=v; save(); drawRecipe(); render(); break; }
+    case 'dessert': pickDessert(); break;
+    case 'ds-next': pickDessert(); break;
+    case 'ds-filter': S.dessertK=b.dataset.k; save(); if(REC[cur.id].role==='dessert'&&(S.dessertK==='all'||REC[cur.id].k===S.dessertK)) drawRecipe(); else pickDessert(); break;
+    case 'ds-add': {
+      if(!S.plan){ toast('צריך קודם לבנות תפריט לשבוע'); break; }
+      S.plan.desserts=[...(S.plan.desserts||[]).filter(x=>x!==cur.id),cur.id]; save(); drawRecipe(); render(); toast('המצרכים נוספו לרשימת הקניות'); break;
+    }
+    case 'ds-rm': S.plan.desserts=(S.plan.desserts||[]).filter(x=>x!==id); save(); render(); toast('הקינוח הוסר מהקניות'); break;
+    case 'copy-ings': copyText(`*מצרכים ל${REC[cur.id].name}*\n`+recipeLines(REC[cur.id],cur.por).map(l=>'• '+l).join('\n')).then(ok=>toast(ok?'המצרכים הועתקו':'ההעתקה לא הצליחה')); break;
     case 'copy-recipe': copyText(recipeText()).then(ok=>toast(ok?'המתכון הועתק. אפשר להדביק בוואטסאפ':'ההעתקה לא הצליחה')); break;
     case 'copy-menu': copyText(menuText()).then(ok=>toast(ok?'התפריט הועתק. אפשר להדביק בוואטסאפ':'ההעתקה לא הצליחה')); break;
     case 'copy-shop': copyText(shopText()).then(ok=>toast(ok?'הרשימה הועתקה. אפשר להדביק בוואטסאפ':'ההעתקה לא הצליחה')); break;
