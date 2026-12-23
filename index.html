@@ -80,6 +80,8 @@ main{padding:16px 18px calc(96px + env(safe-area-inset-bottom,0px))}
 .ic{width:40px;height:40px;border:0;border-radius:10px;background:transparent;display:grid;place-items:center;color:var(--muted)}
 .ic svg{width:22px;height:22px}
 .ic.on{background:var(--basil-soft);color:var(--basil)}
+.src-box{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.src-box a{color:var(--basil);font-weight:700}
 .ds-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
 .ds-card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:16px;border-inline-start:5px solid var(--yolk)}
 .cookplan{background:var(--basil);color:var(--basil-ink);border-radius:16px;padding:14px 16px;margin-bottom:22px}
@@ -187,10 +189,10 @@ textarea.search{font:inherit;resize:vertical;line-height:1.5}
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 
-<script src="data.js?v=2026-12-17b"></script>
+<script src="data.js?v=2026-12-23c"></script>
 <script>
 "use strict";
-const APP_VERSION = "17.12.2026 ב׳";
+const APP_VERSION = "23.12.2026 ג׳";
 // ---------- נתונים קבועים ----------
 const ING = Object.fromEntries(ING_LIST.map(([id,name,aisle,unit,pack,price,o={}])=>[id,{id,name,aisle,unit,pack,price,...o}]));
 const REC = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
@@ -211,7 +213,7 @@ const KEY = 'tafrit-v1';
 function defaults(){
   return {
     settings:{
-      days:7, people:2, startDow:0, wait:6, budget:500, maxTime:60, lunchMode:'pots', cookDays:[0], pots:2, meatLunch:true, specialDinners:2, majadraEvery:3,
+      days:7, people:2, startDow:0, wait:6, budget:500, maxTime:60, lunchMode:'pots', cookDays:[0], pots:2, meatLunch:true, specialDinners:2, sideEvery:2, sideChoices:['majadra','side_cabbage_rice','side_puree','side_petitim'],
       weekly:[{id:'eggs',qty:1,mode:'add'},{id:'milk',qty:2,mode:'add'},{id:'protein_pudding',qty:4,mode:'add'},{id:'cucumber',qty:1,mode:'add'},{id:'tomato',qty:1,mode:'add'},{id:'cheese_sauce',qty:1,mode:'add'}],
       friday:{on:true, home:true, guests:2, comps:['mushat','fri_salads','challah']},
       stores:['rami'], exclude:['שרימפס','תמנון','לברק'],
@@ -232,6 +234,7 @@ function load(){
     const s = JSON.parse(localStorage.getItem(KEY));
     if(s && typeof s==='object'){
       if(s.plan && !s.plan.units) s.plan=null;
+      if(s.settings && s.settings.majadraEvery!=null && s.settings.sideEvery==null){ s.settings.sideEvery = s.settings.majadraEvery===0?0:2; delete s.settings.majadraEvery; }
       if(s.settings && s.settings.meals) for(const [m,o] of Object.entries(s.settings.meals)) if(o && !o.days) o.days = m==='lunch'?[0,1,2,3,4]:[0,1,2,3,4,5,6];
       if(s.settings && s.settings.meals && s.settings.meals.dinner) s.settings.meals.dinner.variable=false;
       return {...d, ...s, settings:{...d.settings, ...s.settings, meals:{...d.settings.meals, ...(s.settings&&s.settings.meals)}, friday:{...d.settings.friday, ...(s.settings&&s.settings.friday)}}};
@@ -240,6 +243,18 @@ function load(){
   return d;
 }
 let S = load();
+// מתכונים שהוחלפו במתכון אחר: מעדכנים הפניות בתפריט, במועדפים ובהגדרות
+(function remapAliases(){
+  if(typeof ALIAS==='undefined') return;
+  const m=id=> id in ALIAS ? ALIAS[id] : id;
+  const st=S.settings;
+  for(const ms of Object.values(st.meals)){ ms.fixed=ms.fixed.map(m).filter(Boolean); for(const k in ms.over){ const v=m(ms.over[k]); if(v) ms.over[k]=v; else delete ms.over[k]; } }
+  st.friday.comps=st.friday.comps.map(m).filter(Boolean);
+  S.fav=[...new Set(S.fav.map(m).filter(Boolean))];
+  for(const k of Object.keys(S.rate)) if(k in ALIAS){ const v=ALIAS[k]; if(v&&S.rate[v]==null) S.rate[v]=S.rate[k]; delete S.rate[k]; }
+  S.history=(S.history||[]).map(w=>w.map(m).filter(Boolean));
+  if(S.plan){ S.plan.units.forEach(u=>{ if(u.id) u.id=m(u.id); }); S.plan.days.forEach(d=>Object.values(d.meals).forEach(e=>e.fixed=e.fixed.map(m).filter(Boolean))); S.plan.desserts=(S.plan.desserts||[]).map(m).filter(Boolean); }
+})();
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('לא הצלחתי לשמור בטלפון'); } }
 
 // ---------- כלים ----------
@@ -300,7 +315,7 @@ function weekStart(){
 }
 function dayDate(i){ const d=new Date(S.plan.start); d.setDate(d.getDate()+i); return d; }
 const dstr = d=>d.getDate()+'.'+(d.getMonth()+1);
-function settingsSig(){ const s=S.settings; return JSON.stringify([s.days,s.people,s.startDow,s.wait,s.maxTime,s.lunchMode,s.cookDays,s.pots,s.meatLunch,s.specialDinners,s.majadraEvery,s.friday.on,s.friday.guests,s.friday.comps,s.exclude,s.meals]); }
+function settingsSig(){ const s=S.settings; return JSON.stringify([s.days,s.people,s.startDow,s.wait,s.maxTime,s.lunchMode,s.cookDays,s.pots,s.meatLunch,s.specialDinners,s.sideEvery,s.sideChoices,s.friday.on,s.friday.guests,s.friday.comps,s.exclude,s.meals]); }
 
 function slotCfg(dow,m){
   const s=S.settings.meals[m]; if(!s||!s.on||(s.days&&!s.days.includes(dow))) return null;
@@ -309,7 +324,9 @@ function slotCfg(dow,m){
   return {fixed:s.fixed.filter(id=>REC[id]), variable:m==='dinner'?false:s.variable};
 }
 const unitOf = (plan,e)=> e && e.u!=null ? plan.units[e.u] : null;
-const BASES=['rice','majadra'];
+const BASES=['rice','majadra','side_cabbage_rice','side_puree','side_petitim'];
+const SIDE_IDS=['majadra','side_cabbage_rice','side_puree','side_petitim'];
+const planSide = plan=> plan.days.map(d=>d.meals.lunch).filter(Boolean).flatMap(e=>e.fixed).find(id=>SIDE_IDS.includes(id));
 // מנה שלמה (ממולאים, פסטה, עוף עם תפוחי אדמה) מחליפה את האורז באותו יום
 const fixedOf = (plan,e)=>{ const u=unitOf(plan,e); return u&&u.id&&REC[u.id].noBase? e.fixed.filter(id=>!BASES.includes(id)) : e.fixed; };
 const entryIds = (plan,e)=>{ const u=unitOf(plan,e); return [...fixedOf(plan,e), u&&u.id].filter(Boolean); };
@@ -457,18 +474,21 @@ function pickSpecialDinners(plan, old){
   for(const i of pick){ const e=plan.days[i].meals.dinner; e.fixed=[]; e.var=true; e.special=true; }
 }
 // מג׳דרה במקום אורז, פעם בכמה שבועות, לימים של סיר אחד
-function applyMajadra(plan){
-  const every=S.settings.majadraEvery, u=plan.units.find(x=>x.m==='lunch');
-  if(!every||!u||!REC.majadra) return;
-  let use;
-  if(S.majadraPlan && S.majadraPlan.week===plan.start) use=S.majadraPlan.use;
+// תוספת במקום אורז (מג׳דרה, אורז עם כרוב, פירה, פתיתים) פעם בשבוע־שבועיים, לימים של סיר אחד
+function applySide(plan){
+  const every=S.settings.sideEvery, u=plan.units.find(x=>x.m==='lunch');
+  const choices=(S.settings.sideChoices||[]).filter(id=>REC[id]);
+  if(!every||!u||!choices.length) return;
+  let side;
+  if(S.sidePlan && S.sidePlan.week===plan.start) side=S.sidePlan.side;
   else {
-    use = S.majadraLast ? (new Date(plan.start)-new Date(S.majadraLast))/(7*864e5) >= every-0.01 : Math.random()<1/every;
-    S.majadraPlan={week:plan.start,use};
-    if(use) S.majadraLast=plan.start;
+    const due = S.sideLast ? (new Date(plan.start)-new Date(S.sideLast.week))/(7*864e5) >= every-0.01 : Math.random()<1/every;
+    side=null;
+    if(due){ const pool=choices.filter(id=>!S.sideLast||id!==S.sideLast.side); const list=pool.length?pool:choices; side=list[Math.floor(Math.random()*list.length)]; S.sideLast={week:plan.start,side}; }
+    S.sidePlan={week:plan.start,side};
   }
-  if(!use) return;
-  for(const d of u.days){ const e=plan.days[d].meals.lunch; e.fixed=e.fixed.map(id=>id==='rice'?'majadra':id); }
+  if(!side||!REC[side]) return;
+  for(const d of u.days){ const e=plan.days[d].meals.lunch; e.fixed=e.fixed.map(id=>id==='rice'?side:id); }
 }
 const unitKey = u=>u.m+'|'+u.days.join(',');
 function generate(){
@@ -488,7 +508,7 @@ function generate(){
   }
   pickSpecialDinners(plan, old);
   buildUnits(plan);
-  applyMajadra(plan);
+  applySide(plan);
   if(old && old.start===plan.start){
     const locked=Object.fromEntries(old.units.filter(u=>u.locked&&u.id).map(u=>[unitKey(u),u.id]));
     for(const u of plan.units){ const id=locked[unitKey(u)]; if(id&&validUnit(plan,u,id,true)){ u.id=id; u.locked=true; } }
@@ -551,7 +571,7 @@ function renderMenu(){
   const ses=cookSessions();
   if(ses.length){
     h+=`<section class="cookplan"><h2>מבשלים ${ses.length===1?'פעם אחת':ses.length===2?'פעמיים':ses.length+' פעמים'} השבוע</h2>`+
-      ses.map(s=>`<div class="cook-day"><b>${plan.days[s.start].dow===0?'מוצ״ש או ראשון':DOW[plan.days[s.start].dow]+' '+dstr(dayDate(s.start))}</b><div>${s.units.map(u=>`<button class="dish" data-act="open" data-id="${u.id}" data-por="${P*u.days.length}" data-days="${u.days.length}">${esc(REC[u.id].name)}</button><span class="sub">${u.days.length===1?'ליום אחד':'ל־'+u.days.length+' ימים'}, ${P*u.days.length} מנות${freezeNote(u)}</span>`).join('')}${plan.days.some((d,di)=>di>=s.start&&d.meals.lunch&&d.meals.lunch.fixed.includes('majadra'))&&s===ses[0]?`<button class="dish" data-act="open" data-id="majadra" data-por="${P*plan.days.filter(d=>d.meals.lunch&&d.meals.lunch.fixed.includes('majadra')).length}">מג׳דרה</button><span class="sub">השבוע במקום חלק מהאורז</span>`:''}</div></div>`).join('')+
+      ses.map(s=>`<div class="cook-day"><b>${plan.days[s.start].dow===0?'מוצ״ש או ראשון':DOW[plan.days[s.start].dow]+' '+dstr(dayDate(s.start))}</b><div>${s.units.map(u=>`<button class="dish" data-act="open" data-id="${u.id}" data-por="${P*u.days.length}" data-days="${u.days.length}">${esc(REC[u.id].name)}</button><span class="sub">${u.days.length===1?'ליום אחד':'ל־'+u.days.length+' ימים'}, ${P*u.days.length} מנות${freezeNote(u)}</span>`).join('')}${(()=>{const sd=planSide(plan); if(!sd||s!==ses[0]) return ''; const n=plan.days.filter(d=>d.meals.lunch&&d.meals.lunch.fixed.includes(sd)).length; return `<button class="dish" data-act="open" data-id="${sd}" data-por="${P*n}">${esc(REC[sd].name)}</button><span class="sub">השבוע במקום חלק מהאורז, ל־${n} ימים</span>`;})()}</div></div>`).join('')+
       `</section>`;
   }
   plan.days.forEach((d,i)=>{
@@ -651,7 +671,8 @@ function renderSettings(){
 
   h+=`<section class="set"><h2>בישול צהריים</h2>
     <div class="field"><label>תמיד עוף, בשר או דג</label><input type="checkbox" class="switch" data-set="meatLunch" ${s.meatLunch?'checked':''}></div>
-    <div class="field"><label>מג׳דרה במקום אורז</label>${sel('majadraEvery',[[0,'אף פעם'],[2,'פעם בשבועיים'],[3,'פעם בשלושה שבועות'],[4,'פעם בחודש']],s.majadraEvery)}</div>
+    <div class="field"><label>תוספת אחרת במקום אורז</label>${sel('sideEvery',[[0,'אף פעם'],[1,'כל שבוע'],[2,'פעם בשבועיים'],[3,'פעם בשלושה שבועות']],s.sideEvery)}</div>
+    ${s.sideEvery?`<div class="inline"><span>מתוך:</span>${SIDE_IDS.filter(id=>REC[id]).map(id=>`<button class="chip" data-act="side-choice" data-id="${id}" aria-pressed="${(s.sideChoices||[]).includes(id)}">${esc(REC[id].name.split(' (')[0])}</button>`).join('')}</div>`:''}
     <div class="field"><label>איך מבשלים</label>${sel('lunchMode',[['pots','סירים לכמה ימים'],['daily','מנה חדשה כל יום']],s.lunchMode)}</div>
     ${s.lunchMode==='pots'?`<div class="inline"><span>ימי בישול:</span>${DOW.map((d,i)=>`<button class="chip" data-act="cookday" data-dow="${i}" aria-pressed="${s.cookDays.includes(i)}">${d}</button>`).join('')}</div>
     <div class="field"><label>כמה סירים בכל בישול</label>${sel('pots',[[1,'סיר אחד'],[2,'שני סירים'],[3,'שלושה סירים']],s.pots)}</div>
@@ -703,7 +724,7 @@ function renderSettings(){
 
 // ---------- חלון מתכון ----------
 let cur={id:null,por:2};
-function openRecipe(id,por,days){ cur={id,por:REC[id]&&REC[id].fixedQty?REC[id].serv:(por||S.settings.people),days:days||0}; drawRecipe(); const d=$('#dlg'); if(!d.open) d.showModal(); }
+function openRecipe(id,por,days){ if(!REC[id]) return toast('המתכון לא נמצא'); cur={id,por:REC[id]&&REC[id].fixedQty?REC[id].serv:(por||S.settings.people),days:days||0}; drawRecipe(); const d=$('#dlg'); if(!d.open) d.showModal(); }
 function recipeLines(r,por){ return r.ing.map(([id,q])=>ingLine(ING[id],q*por/r.serv)); }
 function drawRecipe(){
   const r=REC[cur.id];
@@ -719,7 +740,7 @@ function drawRecipe(){
     ${cur.days>1&&cur.por===S.settings.people*cur.days?`<p class="muted">כמות לסיר שמספיק ל־${cur.days} ימים, ל־${S.settings.people} אנשים.</p>`:''}
     <h2>מצרכים</h2><ul>${recipeLines(r,cur.por).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
     <h2>אופן ההכנה</h2><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
-    ${r.src?`<p><a href="${esc(r.src)}" target="_blank" rel="noopener" style="color:var(--basil);font-weight:700">למתכון המקורי ב־mako ↗</a></p>`:''}
+    <div class="src-box">${sourceHTML(r)}</div>
     <p class="muted">עלות משוערת למנה: ${shek(costPerServing(r))}</p></div>
     ${cur.dessert?dsFoot:`<div class="dlg-foot"><div class="actions" style="margin:0">
       <button class="btn small ${S.fav.includes(r.id)?'':'ghost'}" data-act="fav" aria-pressed="${S.fav.includes(r.id)}">${S.fav.includes(r.id)?'★ שמור':'☆ שמירה'}</button>
@@ -727,6 +748,20 @@ function drawRecipe(){
       <button class="ic ${S.rate[r.id]===-1?'on':''}" data-act="rate" data-v="-1" aria-label="לא אהבנו" aria-pressed="${S.rate[r.id]===-1}">👎</button></div>
       <div class="actions" style="margin:0">${r.mine?`<button class="btn small ghost" data-act="edit-recipe" data-id="${r.id}">עריכה</button>`:''}<button class="btn small ghost" data-act="copy-recipe">העתקה</button>
       <form method="dialog"><button class="btn small ghost" autofocus>סגירה</button></form></div></div>`}`;
+}
+const siteName = u=> /kipa\.co\.il/.test(u)?'כיפה':/mako\.co\.il/.test(u)?'mako':new URL(u).hostname;
+const searchURL = r=> 'https://www.google.com/search?q='+encodeURIComponent('site:mako.co.il '+r.name);
+function sourceHTML(r){
+  const a=(href,t)=>`<a href="${esc(href)}" target="_blank" rel="noopener">${t} ↗</a>`;
+  if(r.src) return a(r.src,'למתכון המקורי ב־'+siteName(r.src));
+  if(r.mine) return '📝 מתכון שהוספת בעצמך';
+  if(r.origin==='user') return '📝 המתכון שלך';
+  return `<span class="muted">המתכון נכתב במיוחד לאפליקציה, ואין לו עמוד מקור באינטרנט.</span><br>${a(searchURL(r),'חיפוש מתכונים דומים ב־mako')}`;
+}
+function sourceText(r){
+  if(r.src) return 'המתכון המקורי: '+r.src;
+  if(r.mine||r.origin==='user') return 'מתכון ביתי';
+  return 'מתכונים דומים: '+searchURL(r);
 }
 function pickDessert(){
   const k=S.dessertK||'all';
@@ -747,8 +782,8 @@ function menuText(){
   plan.days.forEach((d,i)=>{
     t+=`\n*${DOW[d.dow]} ${dstr(dayDate(i))}*\n`;
     const cook=plan.units.filter(u=>potMode(u.m)&&u.start===i&&u.id);
-    const mj=i===0&&plan.days.some(x=>x.meals.lunch&&x.meals.lunch.fixed.includes('majadra'));
-    if(cook.length) t+=`🍲 מבשלים: ${cook.map(u=>REC[u.id].name).concat(mj?['מג׳דרה']:[]).join(', ')}\n`;
+    const sd=i===0&&planSide(plan);
+    if(cook.length) t+=`🍲 מבשלים: ${cook.map(u=>REC[u.id].name).concat(sd?[REC[sd].name]:[]).join(', ')}\n`;
     if(d.dow===5&&(plan.desserts||[]).length) t+=`🍰 קינוח לשבת: ${plan.desserts.map(id=>REC[id].name).join(', ')}\n`;
     for(const [m,l] of MEALS){ const e=d.meals[m]; if(!e) continue; if(e.friday&&!e.fixed.length){ t+=`${l}: מתארחים\n`; continue; } const u=unitOf(plan,e); const ids=[...(u&&u.id?[u.id]:[]),...fixedOf(plan,e)]; if(ids.length) t+=`${l}: ${ids.map(id=>REC[id].name).join(' + ')}\n`; }
   });
@@ -765,7 +800,7 @@ function shopText(){
 }
 function recipeText(){
   const r=REC[cur.id];
-  return `*${r.name}*\n${cur.por} מנות, ${r.time?r.time+' דקות':'בלי הכנה'}, ${KNAME[r.k]}\n\n*מצרכים*\n${recipeLines(r,cur.por).map(l=>'• '+l).join('\n')}\n\n*אופן ההכנה*\n${r.steps.map((s,i)=>(i+1)+'. '+s).join('\n')}${r.src?'\n\nהמתכון המקורי: '+r.src:''}`;
+  return `*${r.name}*\n${cur.por} מנות, ${r.time?r.time+' דקות':'בלי הכנה'}, ${KNAME[r.k]}\n\n*מצרכים*\n${recipeLines(r,cur.por).map(l=>'• '+l).join('\n')}\n\n*אופן ההכנה*\n${r.steps.map((s,i)=>(i+1)+'. '+s).join('\n')}\n\n${sourceText(r)}`;
 }
 
 // ---------- אירועים ----------
@@ -798,6 +833,7 @@ document.addEventListener('click',ev=>{
       S.custom[id]={id,name,aisle:$('#cu-aisle').value,unit:'u',pack:1,price,un:['יח׳','יח׳']}; ING[id]=S.custom[id];
       st.weekly.push({id,qty:1,mode:'add'}); save(); render(); toast(name+' יופיע בכל רשימת קניות'); break;
     }
+    case 'side-choice': { const c=st.sideChoices||[]; st.sideChoices=c.includes(id)?c.filter(x=>x!==id):[...c,id]; save(); render(); break; }
     case 'cookday': { const d=+b.dataset.dow; st.cookDays=st.cookDays.includes(d)?st.cookDays.filter(x=>x!==d):[...st.cookDays,d].sort(); save(); render(); break; }
     case 'por': cur.por=Math.max(1,Math.min(20,cur.por+(+b.dataset.d))); drawRecipe(); break;
     case 'fav': S.fav=S.fav.includes(cur.id)?S.fav.filter(x=>x!==cur.id):[...S.fav,cur.id]; save(); drawRecipe(); render(); break;
@@ -845,7 +881,7 @@ document.addEventListener('change',ev=>{
     let val=el.type==='checkbox'?el.checked:el.value;
     if(el.dataset.set==='friday.home') val=el.value==='home';
     else if('num' in el.dataset){ val=Math.max(+el.min||0, Math.min(+el.max||1e9, parseFloat(val)||0)); }
-    else if(['startDow','wait','maxTime','pots','specialDinners','majadraEvery'].includes(el.dataset.set)) val=+val;
+    else if(['startDow','wait','maxTime','pots','specialDinners','sideEvery'].includes(el.dataset.set)) val=+val;
     setPath(el.dataset.set,val); save(); render(); return;
   }
   const a=el.dataset.actChange;
