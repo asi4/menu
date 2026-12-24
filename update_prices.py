@@ -17,7 +17,13 @@ import requests
 BASE = "https://url.publishedprices.co.il"
 USER = "RamiLevi"
 CHAIN = "7290058140886"
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+# שורש המאגר: התיקייה שבה נמצא index.html (הסקריפט יכול לשבת בשורש או בתיקייה scripts)
+ROOT = HERE if os.path.exists(os.path.join(HERE, "index.html")) else os.path.dirname(HERE)
+def map_path():
+    for p in [os.path.join(HERE, "price_map.json"), os.path.join(ROOT, "price_map.json"), os.path.join(ROOT, "scripts", "price_map.json")]:
+        if os.path.exists(p): return p
+    sys.exit("לא נמצא הקובץ price_map.json")
 
 def log(*a): print(*a, flush=True)
 
@@ -87,7 +93,7 @@ def item_base(it, want):
 def norm(t): return re.sub(r'["\'״׳]', "", t or "")
 
 def main():
-    cmap = json.load(open(os.path.join(ROOT, "scripts", "price_map.json"), encoding="utf-8"))
+    cmap = json.load(open(map_path(), encoding="utf-8"))
     s = session(); log("התחברות הצליחה")
     store, store_name = pick_store(s); log("סניף:", store, store_name)
     files = sorted([f for f in list_files(s, "PriceFull") if CHAIN in f and (store is None or f"-{store:03d}-" in f)])
