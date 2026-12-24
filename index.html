@@ -189,10 +189,10 @@ textarea.search{font:inherit;resize:vertical;line-height:1.5}
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 
-<script src="data.js?v=2026-12-23c"></script>
+<script src="data.js?v=2026-12-24a"></script>
 <script>
 "use strict";
-const APP_VERSION = "23.12.2026 ג׳";
+const APP_VERSION = "24.12.2026 א׳";
 // ---------- נתונים קבועים ----------
 const ING = Object.fromEntries(ING_LIST.map(([id,name,aisle,unit,pack,price,o={}])=>[id,{id,name,aisle,unit,pack,price,...o}]));
 const REC = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
@@ -253,7 +253,7 @@ let S = load();
   S.fav=[...new Set(S.fav.map(m).filter(Boolean))];
   for(const k of Object.keys(S.rate)) if(k in ALIAS){ const v=ALIAS[k]; if(v&&S.rate[v]==null) S.rate[v]=S.rate[k]; delete S.rate[k]; }
   S.history=(S.history||[]).map(w=>w.map(m).filter(Boolean));
-  if(S.plan){ S.plan.units.forEach(u=>{ if(u.id) u.id=m(u.id); }); S.plan.days.forEach(d=>Object.values(d.meals).forEach(e=>e.fixed=e.fixed.map(m).filter(Boolean))); S.plan.desserts=(S.plan.desserts||[]).map(m).filter(Boolean); }
+  if(S.plan){ S.plan.units.forEach(u=>{ if(u.id) u.id=m(u.id); }); S.plan._fixDup=true; S.plan.days.forEach(d=>Object.values(d.meals).forEach(e=>e.fixed=e.fixed.map(m).filter(Boolean))); S.plan.desserts=(S.plan.desserts||[]).map(m).filter(Boolean); }
 })();
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('לא הצלחתי לשמור בטלפון'); } }
 
@@ -415,8 +415,11 @@ function score(plan,u,r,need){
   }
   return s+Math.min(bonus,2); // בונוס על ניצול אריזות פתוחות, מוגבל כדי לא להכריע את הגיוון
 }
+// מנות של אותו ערב בישול (ושל היום הצמוד) — אסור שיהיו זהות
+const siblingIds = (plan,u)=> plan.units.filter(x=>x!==u&&x.m===u.m&&x.id&&(x.start===u.start||x.days.some(d=>u.days.some(e=>Math.abs(d-e)===1)))).map(x=>x.id);
 function choose(plan,u,avoid=[]){
   const need=aggregate(plan);
+  avoid=[...avoid, ...siblingIds(plan,u)];
   // קודם מנסים בלי הקפאה, ורק אם אין ברירה מאפשרים מנה שחלק ממנה יוקפא
   let c=RECIPES.filter(r=>!avoid.includes(r.id)&&validUnit(plan,u,r.id));
   if(!c.length) c=RECIPES.filter(r=>!avoid.includes(r.id)&&validUnit(plan,u,r.id,true));
@@ -451,7 +454,7 @@ function optimizeBudget(plan){
       if(u.locked||!u.id) return;
       const old=u.id;
       for(const r of RECIPES){
-        if(r.id===old||!validUnit(plan,u,r.id)) continue;
+        if(r.id===old||!validUnit(plan,u,r.id)||siblingIds(plan,u).includes(r.id)) continue;
         u.id=r.id; const c=costTotal(plan);
         if(c<cur-0.5&&(!best||c<best.c)) best={u,id:r.id,c};
       }
@@ -1127,6 +1130,8 @@ document.addEventListener('click',ev=>{
 });
 
 mergeUserData();
+// תיקון תפריט שמור שבו שני סירים יצאו זהים (למשל אחרי איחוד מתכונים)
+if(S.plan){ let fixed=false; S.plan.units.forEach(u=>{ if(u.id&&!u.locked&&siblingIds(S.plan,u).includes(u.id)){ const n=choose(S.plan,u,[u.id]); if(n){ u.id=n; fixed=true; } } }); delete S.plan._fixDup; if(fixed) save(); }
 render();
 </script>
 </body>
