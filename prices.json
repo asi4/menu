@@ -1,0 +1,416 @@
+{
+ "updated": "2026-12-24T14:18Z",
+ "store": "?",
+ "items": {
+  "onion": {
+   "price": 5.9,
+   "product": "בצל יבש",
+   "size": 1000
+  },
+  "carrot": {
+   "price": 4.9,
+   "product": "גזר ארוז",
+   "size": 1000
+  },
+  "potato": {
+   "price": 4.9,
+   "product": "תפוח אדמה לבן ארוז",
+   "size": 1000
+  },
+  "sweet_potato": {
+   "price": 7.9,
+   "product": "בטטה",
+   "size": 1000
+  },
+  "tomato": {
+   "price": 9.9,
+   "product": "עגבניה",
+   "size": 1000
+  },
+  "cucumber": {
+   "price": 11.9,
+   "product": "מלפפון",
+   "size": 1000
+  },
+  "pepper": {
+   "price": 9.7,
+   "product": "פלפל אדום",
+   "size": 1000
+  },
+  "zucchini": {
+   "price": 9.9,
+   "product": "קישואים זוקיני",
+   "size": 1000
+  },
+  "parsley": {
+   "price": 5.9,
+   "product": "פטרוזיליה רמי לוי",
+   "size": 1.0
+  },
+  "cilantro": {
+   "price": 4.9,
+   "product": "כוסברה יח בשקית",
+   "size": 1.0
+  },
+  "green_onion": {
+   "price": 6.9,
+   "product": "בצל ירוק יבולי הכפר",
+   "size": 1.0
+  },
+  "mushrooms": {
+   "price": 7.9,
+   "product": "צמד פטריות שמפיניון",
+   "size": 600.0
+  },
+  "leek": {
+   "price": 8.9,
+   "product": "פרסה כרישה ארוז",
+   "size": 1.0
+  },
+  "pumpkin": {
+   "price": 13.7,
+   "product": "דלעת",
+   "size": 1000
+  },
+  "butternut": {
+   "price": 6.9,
+   "product": "דלורית",
+   "size": 1000
+  },
+  "hot_pepper": {
+   "price": 6.9,
+   "product": "פלפל חריף שיפקה קבוצ",
+   "size": 1
+  },
+  "cherry_tomato": {
+   "price": 9.9,
+   "product": "עגבניות שרי לובלו",
+   "size": 1000
+  },
+  "celery": {
+   "price": 5.7,
+   "product": "סלרי ראש",
+   "size": 1.0
+  },
+  "mint": {
+   "price": 4.9,
+   "product": "נענע יח בשקית",
+   "size": 1.0
+  },
+  "chard": {
+   "price": 6.9,
+   "product": "מנגולד טרי עלים יח",
+   "size": 1.0
+  },
+  "sprouts": {
+   "price": 6.9,
+   "product": "נבטים סיניים רמי לוי",
+   "size": 1.0
+  },
+  "fennel": {
+   "price": 5.6,
+   "product": "רוטב לימון משומר לתי",
+   "size": 1
+  },
+  "cabbage": {
+   "price": 4.9,
+   "product": "כרוב לבן",
+   "size": 1000
+  },
+  "eggplant": {
+   "price": 8.9,
+   "product": "חציל",
+   "size": 1000
+  },
+  "chicken_thigh": {
+   "price": 42.8,
+   "product": "נקניקיות פרגיות זוגל",
+   "size": 400.0
+  },
+  "ground_beef": {
+   "price": 15.9,
+   "product": "בשר הודו טחון טיבון",
+   "size": 500.0
+  },
+  "ground_chicken": {
+   "price": 15.9,
+   "product": "עוף טחון טיבון ויל 5",
+   "size": 500.0
+  },
+  "salmon": {
+   "price": 47.5,
+   "product": "נתחי פילה סלמון תנוב",
+   "size": 1000
+  },
+  "cottage": {
+   "price": 6.1,
+   "product": "קוטג' תנובה 5% שומן",
+   "size": 250.0
+  },
+  "white_cheese": {
+   "price": 5.9,
+   "product": "גבינה לבנה תנובה 5%",
+   "size": 250.0
+  },
+  "yellow_cheese": {
+   "price": 10.9,
+   "product": "גבינה צהובה 27% טום",
+   "size": 200.0
+  },
+  "mozzarella": {
+   "price": 20.9,
+   "product": "מוצרלה מגורדת 22% שו",
+   "size": 200.0
+  },
+  "cream": {
+   "price": 9.5,
+   "product": "שמנת לבישול 15% מהדר",
+   "size": 250.0
+  },
+  "yogurt": {
+   "price": 16.8,
+   "product": "יוגורט תנובה ביו טבע",
+   "size": 1
+  },
+  "feta": {
+   "price": 20.9,
+   "product": "גבינה בולגרית למריחה",
+   "size": 250.0
+  },
+  "butter": {
+   "price": 5.6,
+   "product": "הוט חמאה 600 ג') ב(1",
+   "size": 600.0
+  },
+  "cream_cheese": {
+   "price": 13.4,
+   "product": "סימפוניה גבינת שמנת",
+   "size": 200.0
+  },
+  "milk": {
+   "price": 7.2,
+   "product": "חלב טרי 3% 1 ליטר רמ",
+   "size": 1000.0
+  },
+  "hummus_spread": {
+   "price": 10.2,
+   "product": "סלט חומוס אחלה 400 ג",
+   "size": 400.0
+  },
+  "artichoke": {
+   "price": 47.8,
+   "product": "תחתיות ארטישוק סנפרו",
+   "size": 400.0
+  },
+  "peas_carrots": {
+   "price": 11.4,
+   "product": "אפונה וגזר רמילוי 80",
+   "size": 800.0
+  },
+  "puff_pastry": {
+   "price": 12.7,
+   "product": "בצק עלים רמי לוי 1קג",
+   "size": 1000.0
+  },
+  "peas": {
+   "price": 11.4,
+   "product": "אפונה וגזר רמילוי 80",
+   "size": 800.0
+  },
+  "broccoli": {
+   "price": 16.0,
+   "product": "ברוקולי 800גר רמי לו",
+   "size": 800.0
+  },
+  "green_beans": {
+   "price": 7.1,
+   "product": "שעועית ירוקה חתוכה 1",
+   "size": 1000.0
+  },
+  "rice": {
+   "price": 11.9,
+   "product": "אורז פרסי קלאסי סוגת",
+   "size": 1000.0
+  },
+  "flour": {
+   "price": 4.5,
+   "product": "קמח לבן רמי לוי 1 ק\"",
+   "size": 1000.0
+  },
+  "yeast": {
+   "price": 5.5,
+   "product": "שמרים יבשים בוואקום",
+   "size": 125.0
+  },
+  "breadcrumbs": {
+   "price": 6.2,
+   "product": "פירורי לחם מוזהבים 1",
+   "size": 1000.0
+  },
+  "brown_lentils": {
+   "price": 19.8,
+   "product": "עדשים ירוקות 500 גרם",
+   "size": 500.0
+  },
+  "crushed_tomatoes": {
+   "price": 16.9,
+   "product": "עגבניות מרוסקות פולפ",
+   "size": 1
+  },
+  "tomato_paste": {
+   "price": 6.8,
+   "product": "רסק עגבניות טבעי יכי",
+   "size": 1
+  },
+  "tofu": {
+   "price": 12.1,
+   "product": "טופו הבית מוגדל וייל",
+   "size": 345.0
+  },
+  "petitim": {
+   "price": 7.9,
+   "product": "פתיתים אפויים קוסקוס",
+   "size": 500.0
+  },
+  "bulgur": {
+   "price": 6.8,
+   "product": "בורגול 500 גרם סוגת",
+   "size": 500.0
+  },
+  "mayo": {
+   "price": 7.9,
+   "product": "מיונז אמיתי 500ג רמי",
+   "size": 500.0
+  },
+  "mustard": {
+   "price": 9.5,
+   "product": "חרדל תלמה 250 גרם",
+   "size": 250.0
+  },
+  "honey": {
+   "price": 14.2,
+   "product": "עוגת הבית דבש קלאסית",
+   "size": 400.0
+  },
+  "teriyaki": {
+   "price": 9.4,
+   "product": "בקבוק רוטב טריאקי 37",
+   "size": 370.0
+  },
+  "sweet_chili": {
+   "price": 4.7,
+   "product": "רוטב צ'ילי מתוק 700",
+   "size": 700.0
+  },
+  "dark_chocolate": {
+   "price": 7.7,
+   "product": "שוקולד פרה מריר עלית",
+   "size": 400.0
+  },
+  "choco_powder": {
+   "price": 11.7,
+   "product": "שוקולית 850 גרם",
+   "size": 850.0
+  },
+  "chocolate_chips": {
+   "price": 10.2,
+   "product": "שוקולד צ'יפס מיימונס",
+   "size": 250.0
+  },
+  "lotus_cookies": {
+   "price": 12.9,
+   "product": "עוגיות לוטוס ביסקויט",
+   "size": 250.0
+  },
+  "lotus_spread": {
+   "price": 21.9,
+   "product": "ממרח לוטוס ביסקויט ק",
+   "size": 400.0
+  },
+  "cornflour": {
+   "price": 5.5,
+   "product": "קורנפלור 500 גרם בשק",
+   "size": 500.0
+  },
+  "coconut_flakes": {
+   "price": 9.8,
+   "product": "קוקוס טחון לבן מיימו",
+   "size": 100.0
+  },
+  "peanuts": {
+   "price": 6.9,
+   "product": "בוטנים אמריקאיים מצו",
+   "size": 200.0
+  },
+  "white_chocolate": {
+   "price": 5.0,
+   "product": "מעדן יולו שוקולד לבן",
+   "size": 122.0
+  },
+  "choc_spread": {
+   "price": 11.3,
+   "product": "השחר ממרח שוקולד פרו",
+   "size": 400.0
+  },
+  "hazelnuts": {
+   "price": 5.2,
+   "product": "ממרח אגוזי לוז 400 ג",
+   "size": 400.0
+  },
+  "almond_flour": {
+   "price": 21.4,
+   "product": "מימונס קמח שקדים 250",
+   "size": 250.0
+  },
+  "semolina": {
+   "price": 2.5,
+   "product": "סולת חיטה רמי לוי 1",
+   "size": 1000.0
+  },
+  "sesame": {
+   "price": 5.9,
+   "product": "טחינה משומשום אסלי 5",
+   "size": 500.0
+  },
+  "egg_noodles": {
+   "price": 12.4,
+   "product": "אטריות ביצים דקות 40",
+   "size": 400.0
+  },
+  "pasta": {
+   "price": 6.9,
+   "product": "ספגטי מספר 8 אסם 500",
+   "size": 500.0
+  },
+  "tuna": {
+   "price": 7.5,
+   "product": "טונה פוסידון 108 גרם",
+   "size": 1
+  },
+  "tahini": {
+   "price": 11.4,
+   "product": "טחינה גולמית 500 גרם",
+   "size": 500.0
+  },
+  "oats": {
+   "price": 5.3,
+   "product": "שיבולת שועל עבה 500",
+   "size": 500.0
+  },
+  "granola": {
+   "price": 11.6,
+   "product": "גרנולה בתוספת פירות",
+   "size": 600.0
+  },
+  "challah": {
+   "price": 5.3,
+   "product": "חומוס אחלה 125 גרם",
+   "size": 1
+  },
+  "bread": {
+   "price": 8.2,
+   "product": "לחם אחיד פרוס 750גר",
+   "size": 1
+  }
+ }
+}
