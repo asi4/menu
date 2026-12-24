@@ -192,7 +192,7 @@ textarea.search{font:inherit;resize:vertical;line-height:1.5}
 <script src="data.js?v=2026-12-24a"></script>
 <script>
 "use strict";
-const APP_VERSION = "24.12.2026 א׳";
+const APP_VERSION = "24.12.2026 ג׳";
 // ---------- נתונים קבועים ----------
 const ING = Object.fromEntries(ING_LIST.map(([id,name,aisle,unit,pack,price,o={}])=>[id,{id,name,aisle,unit,pack,price,...o}]));
 const REC = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
@@ -379,7 +379,7 @@ function shopping(plan){
   for(const [id,q] of Object.entries(need)){
     const g=ING[id], pantry=S.settings.pantry.includes(id)&&!weekly.has(id), have=!!S.have[id];
     const packs=Math.max(1,Math.ceil(q/g.pack-0.02)), cost=packs*priceOf(id);
-    if(!pantry&&!have) total+=cost;
+    if(!pantry&&!have&&!S.bought[id]) total+=cost; // פריט שסומן בקו כבר לא עולה כסף השבוע
     items.push({id,g,q,packs,cost,pantry,have,weekly:weekly.has(id)});
   }
   return {items,total};
@@ -614,7 +614,7 @@ function renderShop(){
   const buy=items.filter(x=>!x.pantry&&!x.have), have=items.filter(x=>x.have&&!x.pantry), pantry=items.filter(x=>x.pantry);
   const stores=S.settings.stores.map(s=>(STORES.find(x=>x[0]===s)||[])[1]).filter(Boolean).join(', ');
   let h=`<div class="actions"><button class="btn" data-act="copy-shop">העתקת הרשימה</button><button class="btn ghost" data-act="clear-checks">ניקוי סימונים</button></div>
-    <p class="note">${stores?'קונים ב'+esc(stores)+'. ':''}המחירים משוערים. נגעי במחיר כדי לעדכן אותו, והאפליקציה תזכור אותו גם לשבועות הבאים.</p>`;
+    <p class="note">${stores?'קונים ב'+esc(stores)+'. ':''}המחירים משוערים. נגעי במחיר כדי לעדכן אותו, והאפליקציה תזכור אותו גם לשבועות הבאים. פריטים שסימנת בקו לא ייכנסו לרשימה שמעתיקים.</p>`;
   for(const a of AISLES){
     const list=buy.filter(x=>x.g.aisle===a).sort((x,y)=>x.g.name.localeCompare(y.g.name,'he'));
     if(!list.length) continue;
@@ -793,13 +793,16 @@ function menuText(){
   return t;
 }
 function shopText(){
-  const {items,total}=shopping(S.plan);
+  // פריטים שסומנו בקו (כבר יש / כבר נקנה), פריטי "יש בבית" ופריטי מזווה לא נכנסים להעתקה
+  const {items}=shopping(S.plan);
+  const left=items.filter(x=>!x.pantry&&!x.have&&!S.bought[x.id]);
   let t=`🛒 *רשימת קניות לשבוע ${dstr(dayDate(0))}–${dstr(dayDate(S.plan.days.length-1))}*\n`;
   for(const a of AISLES){
-    const l=items.filter(x=>!x.pantry&&!x.have&&x.g.aisle===a); if(!l.length) continue;
+    const l=left.filter(x=>x.g.aisle===a); if(!l.length) continue;
     t+=`\n*${a}*\n`+l.map(x=>`▫️ ${x.g.name}: ${x.g.pack===1?x.packs+' '+(x.packs===1?unitNames(x.g)[0]:unitNames(x.g)[1]):x.packs+' × '+packLabel(x.g)}`).join('\n')+'\n';
   }
-  return t+`\nסה״כ משוער: ${shek(total)}`;
+  if(!left.length) t+='\nהכול מסומן, אין מה לקנות 🎉\n';
+  return t+`\nסה״כ משוער: ${shek(left.reduce((a,x)=>a+x.cost,0))}`;
 }
 function recipeText(){
   const r=REC[cur.id];
@@ -853,7 +856,7 @@ document.addEventListener('click',ev=>{
     case 'copy-recipe': copyText(recipeText()).then(ok=>toast(ok?'המתכון הועתק. אפשר להדביק בוואטסאפ':'ההעתקה לא הצליחה')); break;
     case 'copy-menu': copyText(menuText()).then(ok=>toast(ok?'התפריט הועתק. אפשר להדביק בוואטסאפ':'ההעתקה לא הצליחה')); break;
     case 'copy-shop': copyText(shopText()).then(ok=>toast(ok?'הרשימה הועתקה. אפשר להדביק בוואטסאפ':'ההעתקה לא הצליחה')); break;
-    case 'buy': if(b.checked) S.bought[id]=1; else delete S.bought[id]; save(); b.closest('.item').classList.toggle('done',b.checked); return;
+    case 'buy': if(b.checked) S.bought[id]=1; else delete S.bought[id]; save(); b.closest('.item').classList.toggle('done',b.checked); renderHead(); return;
     case 'have': if(S.have[id]) delete S.have[id]; else S.have[id]=1; save(); render(); break;
     case 'unpantry': st.pantry=st.pantry.filter(x=>x!==id); save(); render(); toast(ING[id].name+' נוסף לרשימה'); break;
     case 'clear-checks': S.bought={}; save(); render(); break;
