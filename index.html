@@ -82,6 +82,18 @@ main{padding:16px 18px calc(96px + env(safe-area-inset-bottom,0px))}
 .ic.on{background:var(--basil-soft);color:var(--basil)}
 .src-box{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .src-box a{color:var(--basil);font-weight:700}
+.rem-card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:16px;border-inline-start:5px solid var(--dairy)}
+.rem-card ul{margin:6px 0 0;padding-inline-start:20px}
+.rem-card details{background:none;padding:4px 0 0;margin:0}
+.cook-btn{margin-top:8px;background:var(--yolk);color:#1D2B24}
+.warnbox{background:var(--basil-soft);border-radius:10px;padding:8px 12px;font-size:15px}
+.tipbox{background:var(--basil-soft);border-radius:10px;padding:8px 12px;font-size:15px;margin:4px 0}
+.wp-h{font-size:19px;margin:16px 0 4px}
+.dlg details{padding:6px 10px;margin:6px 0;background:var(--paper)}
+ul.prep li{margin-bottom:6px}
+.fr-list{max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
+.fr-aisle{margin-bottom:6px}
+.fr-aisle .chips{margin:4px 0 8px}
 .ds-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
 .ds-card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:16px;border-inline-start:5px solid var(--yolk)}
 .cookplan{background:var(--basil);color:var(--basil-ink);border-radius:16px;padding:14px 16px;margin-bottom:22px}
@@ -186,13 +198,14 @@ textarea.search{font:inherit;resize:vertical;line-height:1.5}
 </nav>
 <dialog id="dlg" closedby="any" aria-labelledby="dlg-title"></dialog>
 <dialog id="addDlg" aria-labelledby="add-title"></dialog>
+<dialog id="fridgeDlg" closedby="any" aria-labelledby="fr-title"></dialog>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 
 <script src="data.js?v=2026-12-24a"></script>
 <script>
 "use strict";
-const APP_VERSION = "24.12.2026 ג׳";
+const APP_VERSION = "24.12.2026 ה׳";
 // ---------- נתונים קבועים ----------
 const ING = Object.fromEntries(ING_LIST.map(([id,name,aisle,unit,pack,price,o={}])=>[id,{id,name,aisle,unit,pack,price,...o}]));
 const REC = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
@@ -292,7 +305,7 @@ function fmtQty(g,q){
   }
   if(g.unit==='g'){ return q>=1000? num(q/1000)+' ק״ג' : Math.max(5,Math.round(q/(q<100?5:10))*(q<100?5:10))+' גרם'; }
   if(g.unit==='ml'){ return q>=1000? num(q/1000)+' ליטר' : Math.max(5,Math.round(q/10)*10)+' מ״ל'; }
-  const n=Math.max(0.5,Math.round(q*2)/2), [one,many]=unitNames(g);
+  const n=g.id==='garlic'?Math.max(1,Math.ceil(q-0.05)):Math.max(0.5,Math.round(q*2)/2), [one,many]=unitNames(g);
   return n===0.5?'חצי '+one : n===1?'1 '+one : num(n)+' '+many;
 }
 function ingLine(g,q){
@@ -571,10 +584,11 @@ function renderMenu(){
   if(plan.sig!==settingsSig()) h+=`<div class="banner">ההגדרות השתנו מאז שהתפריט נבנה. כדי שהשינוי ייכנס, בני שבוע חדש.</div>`;
   h+=`<div class="actions"><button class="btn" data-act="gen">בני שבוע חדש</button><button class="btn ghost" data-act="copy-menu">העתקת התפריט</button><button class="btn ghost" data-act="dessert">🍰 קינוח לשבת</button></div>`;
   if((plan.desserts||[]).length) h+=`<section class="ds-card"><b>🍰 הקינוח לשבת</b>${plan.desserts.map(id=>`<div class="ds-row"><button class="dish main" data-act="open" data-id="${id}">${esc(REC[id].name)}</button><button class="ic" data-act="ds-rm" data-id="${id}" aria-label="הסרת הקינוח">✕</button></div>`).join('')}<div class="sub">המצרכים כבר ברשימת הקניות.</div></section>`;
+  h+=remindersHTML(plan);
   const ses=cookSessions();
   if(ses.length){
     h+=`<section class="cookplan"><h2>מבשלים ${ses.length===1?'פעם אחת':ses.length===2?'פעמיים':ses.length+' פעמים'} השבוע</h2>`+
-      ses.map(s=>`<div class="cook-day"><b>${plan.days[s.start].dow===0?'מוצ״ש או ראשון':DOW[plan.days[s.start].dow]+' '+dstr(dayDate(s.start))}</b><div>${s.units.map(u=>`<button class="dish" data-act="open" data-id="${u.id}" data-por="${P*u.days.length}" data-days="${u.days.length}">${esc(REC[u.id].name)}</button><span class="sub">${u.days.length===1?'ליום אחד':'ל־'+u.days.length+' ימים'}, ${P*u.days.length} מנות${freezeNote(u)}</span>`).join('')}${(()=>{const sd=planSide(plan); if(!sd||s!==ses[0]) return ''; const n=plan.days.filter(d=>d.meals.lunch&&d.meals.lunch.fixed.includes(sd)).length; return `<button class="dish" data-act="open" data-id="${sd}" data-por="${P*n}">${esc(REC[sd].name)}</button><span class="sub">השבוע במקום חלק מהאורז, ל־${n} ימים</span>`;})()}</div></div>`).join('')+
+      ses.map(s=>`<div class="cook-day"><b>${plan.days[s.start].dow===0?'מוצ״ש או ראשון':DOW[plan.days[s.start].dow]+' '+dstr(dayDate(s.start))}</b><div>${s.units.map(u=>`<button class="dish" data-act="open" data-id="${u.id}" data-por="${P*u.days.length}" data-days="${u.days.length}">${esc(REC[u.id].name)}</button><span class="sub">${u.days.length===1?'ליום אחד':'ל־'+u.days.length+' ימים'}, ${P*u.days.length} מנות${freezeNote(u)}</span>`).join('')}${(()=>{const sd=planSide(plan); if(!sd||s!==ses[0]) return ''; const n=plan.days.filter(d=>d.meals.lunch&&d.meals.lunch.fixed.includes(sd)).length; return `<button class="dish" data-act="open" data-id="${sd}" data-por="${P*n}">${esc(REC[sd].name)}</button><span class="sub">השבוע במקום חלק מהאורז, ל־${n} ימים</span>`;})()}<button class="btn small cook-btn" data-act="workpage" data-start="${s.start}">📋 דף עבודה לערב הבישול</button></div></div>`).join('')+
       `</section>`;
   }
   plan.days.forEach((d,i)=>{
@@ -614,7 +628,7 @@ function renderShop(){
   const buy=items.filter(x=>!x.pantry&&!x.have), have=items.filter(x=>x.have&&!x.pantry), pantry=items.filter(x=>x.pantry);
   const stores=S.settings.stores.map(s=>(STORES.find(x=>x[0]===s)||[])[1]).filter(Boolean).join(', ');
   let h=`<div class="actions"><button class="btn" data-act="copy-shop">העתקת הרשימה</button><button class="btn ghost" data-act="clear-checks">ניקוי סימונים</button></div>
-    <p class="note">${stores?'קונים ב'+esc(stores)+'. ':''}המחירים משוערים. נגעי במחיר כדי לעדכן אותו, והאפליקציה תזכור אותו גם לשבועות הבאים. פריטים שסימנת בקו לא ייכנסו לרשימה שמעתיקים.</p>`;
+    <p class="note">${stores?'קונים ב'+esc(stores)+'. ':''}${LIVE?`מחירי רמי לוי${LIVE.store&&LIVE.store!=='?'?' ('+esc(LIVE.store)+')':''}, עודכנו ב־${new Date(LIVE.updated).toLocaleDateString('he-IL')}. מחיר עם קו מקווקו הוא משוער (לא נמצא מוצר מתאים).`:'המחירים משוערים.'} נגעי במחיר כדי לעדכן אותו, והאפליקציה תזכור אותו גם לשבועות הבאים. פריטים שסימנת בקו לא ייכנסו לרשימה שמעתיקים.</p>`;
   for(const a of AISLES){
     const list=buy.filter(x=>x.g.aisle===a).sort((x,y)=>x.g.name.localeCompare(y.g.name,'he'));
     if(!list.length) continue;
@@ -623,7 +637,7 @@ function renderShop(){
       const amt=x.g.pack===1?`צריך ${need}, קונים ${x.packs}`:`צריך ${need}, קונים ${x.packs} × ${packLabel(x.g)}`;
       return `<div class="item ${done?'done':''}"><input type="checkbox" data-act="buy" data-id="${x.id}" ${done?'checked':''} aria-label="נקנה: ${esc(x.g.name)}">
         <div><div class="nm">${esc(x.g.name)}${x.weekly?' <span class="tag">קבוע</span>':''}</div><div class="amt">${amt}</div></div>
-        <div class="item-side"><button class="price ${S.prices[x.id]==null?'est':''}" data-act="price" data-id="${x.id}" aria-label="עדכון מחיר">${shek(x.cost)}</button><button class="link" data-act="have" data-id="${x.id}">יש בבית</button></div></div>`;
+        <div class="item-side"><button class="price ${S.prices[x.id]==null&&!x.g.rl?'est':''}" title="${esc(x.g.rl||'')}" data-act="price" data-id="${x.id}" aria-label="עדכון מחיר">${shek(x.cost)}</button><button class="link" data-act="have" data-id="${x.id}">יש בבית</button></div></div>`;
     }).join('')+'</section>';
   }
   if(have.length) h+=`<details open><summary>יש בבית (${have.length})</summary><div class="check-grid">${have.map(x=>`<button class="link" data-act="have" data-id="${x.id}">↩ ${esc(x.g.name)}</button>`).join('')}</div></details>`;
@@ -634,7 +648,7 @@ function renderRecipes(){
   const f=S.filter, q=(renderRecipes.q||'').trim();
   const chips=[['all','הכל'],['fav','שמורים'],['mine','שלי'],['lunch','צהריים'],['dinner','ערב'],['breakfast','בוקר'],['snack','נשנוש'],['dessert','קינוחים']];
   const list=RECIPES.filter(r=>(f==='all'||(f==='fav'?S.fav.includes(r.id):f==='mine'?r.mine:r.meal.includes(f))) && (!q||r.name.includes(q)||r.ing.some(([id])=>ING[id].name.includes(q))));
-  $('#view').innerHTML=`<input class="search" type="search" id="rsearch" placeholder="חיפוש לפי שם או מצרך" value="${esc(q)}" aria-label="חיפוש מתכון">
+  $('#view').innerHTML=`<button class="btn ghost" data-act="fridge" style="width:100%;margin-bottom:10px">🥕 מה יש לי במקרר? מצאי מנה לפי מה שיש</button><input class="search" type="search" id="rsearch" placeholder="חיפוש לפי שם או מצרך" value="${esc(q)}" aria-label="חיפוש מתכון">
     <div class="chips">${chips.map(([k,l])=>`<button class="chip" data-act="filter" data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
     ${list.length?list.map(r=>`<button class="rec-row k-${r.k}" data-act="open" data-id="${r.id}"><span><b>${S.fav.includes(r.id)?'★ ':''}${esc(r.name)}</b><small>${r.time?r.time+' דקות':'בלי הכנה'}, ${KNAME[r.k]}${isExcluded(r)?', חסום לפי ההעדפות שלך':''}</small></span>${S.rate[r.id]===1?'👍':S.rate[r.id]===-1?'👎':''}</button>`).join('')
       :`<div class="empty"><p>${f==='fav'?'עוד לא שמרת מתכונים. פתחי מתכון ולחצי על "שמירה".':f==='mine'?'עוד לא הוספת מתכונים. לחצי על הפלוס כדי להוסיף.':'לא נמצאו מתכונים.'}</p></div>`}
@@ -1132,6 +1146,140 @@ document.addEventListener('click',ev=>{
   if(a==='ar-cancel'){ $('#addDlg').close(); draft=null; }
 });
 
+// ---------- דף עבודה לערב הבישול ----------
+function sessionItems(plan,start){
+  const P=S.settings.people, out=plan.units.filter(u=>potMode(u.m)&&u.start===start&&u.id).map(u=>({id:u.id,por:P*u.days.length,days:u.days.length}));
+  const sd=planSide(plan), first=Math.min(...plan.units.filter(u=>potMode(u.m)).map(u=>u.start));
+  if(sd&&start===first){ const n=plan.days.filter(d=>d.meals.lunch&&d.meals.lunch.fixed.includes(sd)).length; out.push({id:sd,por:P*n,days:n}); }
+  return out;
+}
+const ovenTemps = r=>[...new Set((r.steps.join(' ').match(/(\d{3})\s*מעלות/g)||[]).map(t=>parseInt(t)))];
+function workPage(start){
+  const plan=S.plan, items=sessionItems(plan,start);
+  const label=plan.days[start].dow===0?'מוצ״ש או ראשון':DOW[plan.days[start].dow];
+  // סדר: קודם מה שמתבשל הכי הרבה זמן לבד
+  const order=[...items].sort((a,b)=>((REC[b.id].time||0)-(REC[b.id].active||REC[b.id].time||0))-((REC[a.id].time||0)-(REC[a.id].active||REC[a.id].time||0)));
+  const totalActive=order.reduce((s,x)=>s+(REC[x.id].active||REC[x.id].time||0),0);
+  const longest=Math.max(...order.map(x=>REC[x.id].time||0));
+  const est=Math.max(longest,totalActive);
+  // רשימת הכנה משותפת
+  const agg={};
+  for(const x of items){ const r=REC[x.id]; for(const [g,q] of r.ing){ if(ING[g].st) continue; (agg[g]=agg[g]||{tot:0,by:[]}); const v=q*x.por/r.serv; agg[g].tot+=v; agg[g].by.push([r.name.split(' ').slice(0,3).join(' '),v]); } }
+  const prepRows=AISLES.flatMap(a=>Object.entries(agg).filter(([g])=>ING[g].aisle===a).map(([g,o])=>({a,g,o})));
+  const temps=order.map(x=>[REC[x.id].name,ovenTemps(REC[x.id])]).filter(([,t])=>t.length);
+  const distinct=[...new Set(temps.flatMap(([,t])=>t))];
+  return {label,order,prepRows,temps,distinct,est,totalActive};
+}
+function workHTML(start){
+  const w=workPage(start), rem=reminders(S.plan).filter(x=>x.forStart===start);
+  let h=`<div class="dlg"><h1 id="dlg-title">דף עבודה: ${w.label}</h1>
+    <p class="muted">${w.order.length} מנות. בערך ${fmtMin(w.est)} בסך הכול, מתוכן כ־${fmtMin(w.totalActive)} עבודה בפועל.</p>`;
+  if(rem.length) h+=`<h2>🔔 לפני ערב הבישול</h2><ul>${rem.map(x=>`<li><b>${x.when}:</b> ${esc(x.text)}</li>`).join('')}</ul>`;
+  h+=`<h2>1. מוציאים ומכינים הכול מראש</h2><p class="muted">כל הכמויות לכל המנות יחד, כדי לקלף ולקצוץ בבת אחת.</p><ul class="prep">${w.prepRows.map(({g,o})=>`<li><b>${esc(ingLine(ING[g],o.tot))}</b>${o.by.length>1?`<span class="muted"> (${o.by.map(([n,v])=>esc(n)+': '+fmtQty(ING[g],v)).join(', ')})</span>`:''}</li>`).join('')}</ul>`;
+  if(w.distinct.length>1) h+=`<p class="warnbox">🔥 שימי לב לתנור: ${w.temps.map(([n,t])=>esc(n)+' ב־'+t.join('/')+' מעלות').join(', ')}. כדאי להכניס קודם את מה שצריך חום גבוה יותר, או להתאים לטמפרטורה אחת ולהאריך מעט את הזמן.</p>`;
+  h+=`<h2>2. סדר עבודה</h2>`;
+  w.order.forEach((x,i)=>{
+    const r=REC[x.id], passive=(r.time||0)-(r.active||r.time||0);
+    const tip=i===0&&w.order.length>1&&passive>15?`<p class="tipbox">מתחילים במנה הזו כי היא מתבשלת לבד בערך ${fmtMin(passive)}. בזמן הזה מכינים את ${w.order.slice(1).map(y=>REC[y.id].name).join(' ואת ')}.</p>`:'';
+    h+=`<h3 class="wp-h">${i+1}. ${esc(r.name)} <span class="muted">(${x.por} מנות, ${fmtMin(r.time||0)}${r.active?`, ${fmtMin(r.active)} עבודה`:''})</span></h3>${tip}
+      <details><summary>מצרכים</summary><ul>${recipeLines(r,x.por).map(l=>`<li>${esc(l)}</li>`).join('')}</ul></details>
+      <ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
+  });
+  h+=`<h2>3. בסוף</h2><ul><li>מחלקים לקופסאות לפי הימים: ${w.order.map(x=>esc(REC[x.id].name.split(' ').slice(0,3).join(' '))+' ל־'+(x.days===1?'יום אחד':x.days+' ימים')).join(', ')}.</li><li>מצננים לפני שמכניסים למקרר.</li></ul></div>
+    <div class="dlg-foot"><span></span><div class="actions" style="margin:0"><button class="btn small ghost" data-act="copy-work" data-start="${start}">העתקה</button><form method="dialog"><button class="btn small ghost">סגירה</button></form></div></div>`;
+  return h;
+}
+const fmtMin = m=>{ if(m<60) return m+' דקות'; const h=Math.floor(m/60), r=m%60, H=h+(r>=50?1:0); const base=H===1?'שעה':H===2?'שעתיים':H+' שעות'; return r>=20&&r<50?base+' וחצי':base; };
+function workText(start){
+  const w=workPage(start), rem=reminders(S.plan).filter(x=>x.forStart===start);
+  let t=`📋 *דף עבודה: ${w.label}*\n`;
+  if(rem.length) t+=`\n*לפני ערב הבישול*\n`+rem.map(x=>`• ${x.when}: ${x.text}`).join('\n')+'\n';
+  t+=`\n*מוציאים ומכינים*\n`+w.prepRows.map(({g,o})=>'• '+ingLine(ING[g],o.tot)).join('\n')+'\n';
+  w.order.forEach((x,i)=>{ const r=REC[x.id]; t+=`\n*${i+1}. ${r.name}* (${x.por} מנות)\n`+r.steps.map((s,j)=>`${j+1}. ${s}`).join('\n')+'\n'; });
+  return t;
+}
+
+// ---------- תזכורות הכנה מראש ----------
+function reminders(plan){
+  const out=[], dDate=i=>{ const d=new Date(plan.start); d.setDate(d.getDate()+i); return d; };
+  const push=(dayIdx,text,forStart)=>{ const d=dDate(dayIdx); out.push({date:d,when:DOW[d.getDay()]+' '+dstr(d),text,forStart}); };
+  const needs=r=>{
+    const frozen=r.ing.filter(([g])=>ING[g].aisle==='קפואים'||/קפוא/.test(ING[g].name)).map(([g])=>ING[g].name);
+    const meat=r.ing.filter(([g])=>ING[g].aisle==='בשר ועוף'||ING[g].aisle==='דגים').map(([g])=>ING[g].name);
+    const txt=r.steps.join(' ');
+    return {frozen,meat,soak:/ערב לפני|להשרות|משרים.*לילה/.test(txt)||r.ing.some(([g])=>g==='dry_chickpeas'),overnight:/לילה|12 שעות/.test(txt)};
+  };
+  // ערבי בישול
+  const starts=[...new Set(plan.units.filter(u=>potMode(u.m)&&u.id).map(u=>u.start))];
+  for(const st of starts){
+    const before=plan.days[st].dow===0?-2:-1; // מוצ״ש: מכינים כבר ביום שישי
+    const items=sessionItems(plan,st).map(x=>REC[x.id]);
+    const meat=[...new Set(items.flatMap(r=>needs(r).meat))], frozen=[...new Set(items.flatMap(r=>needs(r).frozen))];
+    const thaw=[...new Set([...meat,...frozen.filter(n=>!/אפונה|תירס|ברוקולי|ירקות/.test(n))])];
+    if(thaw.length) push(st+before,`להעביר מהמקפיא למקרר להפשרה (אם קפוא): ${thaw.join(', ')}`,st);
+    for(const r of items){ const n=needs(r); if(n.soak) push(st+before,`להשרות לילה: ${r.ing.filter(([g])=>g==='dry_chickpeas').map(([g])=>ING[g].name).join(', ')||'לפי המתכון'} (ל${r.name})`,st); }
+  }
+  // ערבים מיוחדים וארוחת שישי
+  plan.days.forEach((d,i)=>{
+    const e=d.meals.dinner; if(!e) return;
+    const u=unitOf(plan,e), ids=[...(u&&u.id?[u.id]:[]),...(e.friday?e.fixed:[])];
+    for(const id of ids){ const r=REC[id], n=needs(r);
+      const fz=[...n.frozen,...n.meat]; if(fz.length) push(i-1,`להעביר למקרר להפשרה: ${[...new Set(fz)].join(', ')} (ל${r.name})`,null);
+      if(id==='challah') push(i,'בבוקר: להכין בצק לחלות (צריך כשעתיים וחצי עם התפחות)',null);
+    }
+  });
+  // קינוח לשבת
+  const fri=plan.days.findIndex(d=>d.dow===5);
+  for(const id of plan.desserts||[]){ const r=REC[id]; if(fri<0) break; if(needs(r).overnight||(r.time||0)>=180) push(fri-1,`להכין היום את ${r.name}, כי המתכון צריך כמה שעות או לילה במקרר`,null); else push(fri,`להכין את ${r.name}`,null); }
+  return out.filter(x=>x.date>=dDate(-3)).sort((a,b)=>a.date-b.date);
+}
+function remindersHTML(plan){
+  const all=reminders(plan); if(!all.length) return '';
+  const t0=new Date(); t0.setHours(0,0,0,0); const t1=new Date(t0); t1.setDate(t1.getDate()+1);
+  const soon=all.filter(x=>x.date>=t0&&x.date<=t1), later=all.filter(x=>x.date>t1);
+  const row=x=>`<li><b>${x.date.getTime()===t0.getTime()?'היום':x.date.getTime()===t1.getTime()?'מחר':x.when}:</b> ${esc(x.text)}</li>`;
+  return `<section class="rem-card"><b>🔔 תזכורות הכנה</b>${soon.length?`<ul>${soon.map(row).join('')}</ul>`:'<div class="sub">אין משהו להכין היום או מחר.</div>'}${later.length?`<details><summary>עוד השבוע (${later.length})</summary><ul>${later.map(row).join('')}</ul></details>`:''}</section>`;
+}
+
+// ---------- מה יש לי במקרר ----------
+function fridgeResults(){
+  const have=new Set(S.fridge||[]); if(!have.size) return [];
+  return RECIPES.filter(r=>r.role==='main'||r.role==='dessert').map(r=>{
+    const need=[...new Set(r.ing.map(([g])=>g).filter(g=>!ING[g].st&&!S.settings.pantry.includes(g)))];
+    const got=need.filter(g=>have.has(g)), miss=need.filter(g=>!have.has(g));
+    return {r,got,miss,score:need.length?got.length/need.length:0};
+  }).filter(x=>x.got.length).sort((a,b)=>b.score-a.score||b.got.length-a.got.length).slice(0,15);
+}
+function drawFridge(){
+  const q=(drawFridge.q||'').trim(), sel=new Set(S.fridge||[]);
+  const list=Object.values(ING).filter(g=>!g.st&&(!q||g.name.includes(q)));
+  const res=fridgeResults();
+  $('#fridgeDlg').innerHTML=`<div class="dlg"><h1 id="fr-title">🥕 מה יש לי במקרר?</h1><p class="muted">מסמנים מה יש בבית, והאפליקציה מציעה מנות שמשתמשות בזה.</p>
+    <input class="search" id="fr-q" placeholder="חיפוש מצרך" value="${esc(q)}" aria-label="חיפוש מצרך">
+    ${sel.size?`<div class="chips">${[...sel].filter(g=>ING[g]).map(g=>`<button class="chip" aria-pressed="true" data-act="fr-tog" data-id="${g}">${esc(ING[g].name)} ✕</button>`).join('')}<button class="chip" data-act="fr-clear">ניקוי</button></div>`:''}
+    <div class="fr-list">${AISLES.map(a=>{const l=list.filter(g=>g.aisle===a&&!sel.has(g.id)); return l.length?`<div class="fr-aisle"><span class="sub">${a}</span><div class="chips">${l.map(g=>`<button class="chip" data-act="fr-tog" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div></div>`:'';}).join('')}</div>
+    <h2>${res.length?'אפשר להכין':''}</h2>
+    ${res.map(x=>`<button class="rec-row k-${x.r.k}" data-act="open" data-id="${x.r.id}"><span><b>${esc(x.r.name)}</b><small>יש ${x.got.length} מתוך ${x.got.length+x.miss.length} מצרכים${x.miss.length?` · חסר: ${x.miss.slice(0,4).map(g=>ING[g].name).join(', ')}${x.miss.length>4?'…':''}`:' · יש הכול!'}</small></span></button>`).join('')||(sel.size?'<p class="muted">לא נמצאה מנה עם המצרכים האלה.</p>':'')}
+    </div><div class="dlg-foot"><span></span><form method="dialog"><button class="btn small ghost">סגירה</button></form></div>`;
+  const inp=$('#fr-q'); inp.oninput=()=>{ drawFridge.q=inp.value; const p=inp.selectionStart; drawFridge(); const n=$('#fr-q'); n.focus(); n.setSelectionRange(p,p); };
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]'); if(!b) return;
+  const a=b.dataset.act;
+  if(a==='workpage'){ const d=$('#dlg'); d.innerHTML=workHTML(+b.dataset.start); if(!d.open) d.showModal(); d.scrollTop=0; }
+  if(a==='copy-work') copyText(workText(+b.dataset.start)).then(ok=>toast(ok?'דף העבודה הועתק':'ההעתקה לא הצליחה'));
+  if(a==='fridge'){ drawFridge(); const d=$('#fridgeDlg'); if(!d.open) d.showModal(); }
+  if(a==='fr-tog'){ const id=b.dataset.id, f=S.fridge||[]; S.fridge=f.includes(id)?f.filter(x=>x!==id):[...f,id]; save(); drawFridge(); }
+  if(a==='fr-clear'){ S.fridge=[]; save(); drawFridge(); }
+});
+
+// מחירים אמיתיים מרמי לוי (prices.json מתעדכן כל יום ב־GitHub Actions)
+let LIVE=null;
+fetch('prices.json?d='+new Date().toISOString().slice(0,10),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+  if(!d||!d.items) return; LIVE=d;
+  for(const [id,o] of Object.entries(d.items)) if(ING[id]&&o.price>0){ ING[id].price=o.price; ING[id].rl=o.product; }
+  render();
+}).catch(()=>{});
 mergeUserData();
 // תיקון תפריט שמור שבו שני סירים יצאו זהים (למשל אחרי איחוד מתכונים)
 if(S.plan){ let fixed=false; S.plan.units.forEach(u=>{ if(u.id&&!u.locked&&siblingIds(S.plan,u).includes(u.id)){ const n=choose(S.plan,u,[u.id]); if(n){ u.id=n; fixed=true; } } }); delete S.plan._fixDup; if(fixed) save(); }

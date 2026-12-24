@@ -1,0 +1,1988 @@
+{
+ "onion": {
+  "name": "בצל",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "בצל",
+    "יבש"
+   ],
+   [
+    "בצל",
+    "לבן"
+   ]
+  ]
+ },
+ "garlic": {
+  "name": "שום",
+  "unit": "u",
+  "pack": 30,
+  "staple": false,
+  "q": [
+   [
+    "שום"
+   ]
+  ]
+ },
+ "carrot": {
+  "name": "גזר",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "גזר"
+   ]
+  ]
+ },
+ "potato": {
+  "name": "תפוחי אדמה",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "תפוח",
+    "אדמה"
+   ],
+   [
+    "תפו\"א"
+   ]
+  ]
+ },
+ "sweet_potato": {
+  "name": "בטטה",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "בטטה"
+   ]
+  ]
+ },
+ "tomato": {
+  "name": "עגבניות",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "עגבניה"
+   ]
+  ]
+ },
+ "cucumber": {
+  "name": "מלפפונים",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "מלפפון"
+   ]
+  ]
+ },
+ "pepper": {
+  "name": "פלפל אדום",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "פלפל",
+    "אדום"
+   ]
+  ]
+ },
+ "zucchini": {
+  "name": "קישואים",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "קישוא"
+   ]
+  ]
+ },
+ "lemon": {
+  "name": "לימון",
+  "unit": "u",
+  "pack": 6,
+  "staple": false,
+  "q": [
+   [
+    "לימון"
+   ]
+  ]
+ },
+ "parsley": {
+  "name": "פטרוזיליה",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "פטרוזיליה"
+   ]
+  ]
+ },
+ "cilantro": {
+  "name": "כוסברה",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "כוסברה"
+   ]
+  ]
+ },
+ "green_onion": {
+  "name": "בצל ירוק",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "בצל",
+    "ירוק"
+   ]
+  ]
+ },
+ "mushrooms": {
+  "name": "פטריות שמפיניון",
+  "unit": "g",
+  "pack": 250,
+  "staple": false,
+  "q": [
+   [
+    "פטריות",
+    "שמפיניון"
+   ]
+  ]
+ },
+ "fruit": {
+  "name": "פירות העונה",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "פירות",
+    "העונה"
+   ]
+  ]
+ },
+ "banana": {
+  "name": "בננות",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "בננות"
+   ]
+  ]
+ },
+ "leek": {
+  "name": "כרישה",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "כרישה"
+   ]
+  ]
+ },
+ "pumpkin": {
+  "name": "דלעת",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "דלעת"
+   ]
+  ]
+ },
+ "butternut": {
+  "name": "דלורית",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "דלורית"
+   ]
+  ]
+ },
+ "hot_pepper": {
+  "name": "פלפל חריף",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "פלפל",
+    "חריף"
+   ]
+  ]
+ },
+ "cherry_tomato": {
+  "name": "עגבניות שרי",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "עגבניות",
+    "שרי"
+   ]
+  ]
+ },
+ "celery": {
+  "name": "סלרי",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "סלרי"
+   ]
+  ]
+ },
+ "mint": {
+  "name": "נענע",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "נענע"
+   ]
+  ]
+ },
+ "chard": {
+  "name": "מנגולד",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "מנגולד"
+   ]
+  ]
+ },
+ "arugula": {
+  "name": "ארוגולה",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "ארוגולה"
+   ]
+  ]
+ },
+ "sprouts": {
+  "name": "נבטים",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "נבטים"
+   ]
+  ]
+ },
+ "fennel": {
+  "name": "שומר",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "שומר"
+   ]
+  ]
+ },
+ "cabbage": {
+  "name": "כרוב לבן",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "כרוב",
+    "לבן"
+   ]
+  ]
+ },
+ "orange": {
+  "name": "תפוזים",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "תפוזים"
+   ]
+  ]
+ },
+ "eggplant": {
+  "name": "חציל",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "חציל"
+   ]
+  ]
+ },
+ "drumsticks": {
+  "name": "שוקיים עוף",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "שוקיים"
+   ],
+   [
+    "שוק",
+    "עוף"
+   ]
+  ]
+ },
+ "chicken_thigh": {
+  "name": "פרגיות",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "פרגית"
+   ],
+   [
+    "פרגיות"
+   ]
+  ]
+ },
+ "chicken_breast": {
+  "name": "חזה עוף",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "חזה",
+    "עוף"
+   ]
+  ]
+ },
+ "chicken_leg": {
+  "name": "כרעיים עוף",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "כרעיים"
+   ],
+   [
+    "כרע",
+    "עוף"
+   ]
+  ]
+ },
+ "ground_beef": {
+  "name": "בשר בקר טחון",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "בשר",
+    "טחון"
+   ],
+   [
+    "בקר",
+    "טחון"
+   ]
+  ]
+ },
+ "beef_stew": {
+  "name": "בשר בקר לבישול",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "בשר",
+    "בקר",
+    "לבישול"
+   ]
+  ]
+ },
+ "chicken_fillet": {
+  "name": "פילה עוף",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "פילה",
+    "עוף"
+   ]
+  ]
+ },
+ "beef_roast": {
+  "name": "נתח צלי כתף (בקר 5)",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "נתח",
+    "צלי",
+    "כתף"
+   ]
+  ]
+ },
+ "turkey_thigh": {
+  "name": "נתח שווארמה הודו (ירך נקבה)",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "נתח",
+    "שווארמה",
+    "הודו"
+   ]
+  ]
+ },
+ "ground_chicken": {
+  "name": "עוף טחון",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "עוף",
+    "טחון"
+   ]
+  ]
+ },
+ "tilapia": {
+  "name": "פילה אמנון קפוא",
+  "unit": "g",
+  "pack": 800,
+  "staple": false,
+  "q": [
+   [
+    "פילה",
+    "אמנון",
+    "קפוא"
+   ]
+  ]
+ },
+ "fish_ground": {
+  "name": "דג טחון קפוא",
+  "unit": "g",
+  "pack": 800,
+  "staple": false,
+  "q": [
+   [
+    "דג",
+    "טחון",
+    "קפוא"
+   ]
+  ]
+ },
+ "salmon": {
+  "name": "פילה סלמון",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "פילה",
+    "סלמון"
+   ]
+  ]
+ },
+ "eggs": {
+  "name": "ביצים L",
+  "unit": "u",
+  "pack": 12,
+  "staple": false,
+  "q": [
+   [
+    "ביצים",
+    "L"
+   ]
+  ]
+ },
+ "cottage": {
+  "name": "קוטג׳",
+  "unit": "g",
+  "pack": 250,
+  "staple": false,
+  "q": [
+   [
+    "קוטג"
+   ]
+  ]
+ },
+ "white_cheese": {
+  "name": "גבינה לבנה",
+  "unit": "g",
+  "pack": 250,
+  "staple": false,
+  "q": [
+   [
+    "גבינה",
+    "לבנה"
+   ]
+  ]
+ },
+ "yellow_cheese": {
+  "name": "גבינה צהובה פרוסה",
+  "unit": "g",
+  "pack": 200,
+  "staple": false,
+  "q": [
+   [
+    "גבינה",
+    "צהובה"
+   ]
+  ]
+ },
+ "mozzarella": {
+  "name": "מוצרלה מגורדת",
+  "unit": "g",
+  "pack": 200,
+  "staple": false,
+  "q": [
+   [
+    "מוצרלה",
+    "מגורדת"
+   ]
+  ]
+ },
+ "cream": {
+  "name": "שמנת לבישול",
+  "unit": "ml",
+  "pack": 250,
+  "staple": false,
+  "q": [
+   [
+    "שמנת",
+    "לבישול"
+   ]
+  ]
+ },
+ "yogurt": {
+  "name": "יוגורט",
+  "unit": "u",
+  "pack": 4,
+  "staple": false,
+  "q": [
+   [
+    "יוגורט"
+   ]
+  ]
+ },
+ "feta": {
+  "name": "גבינה בולגרית",
+  "unit": "g",
+  "pack": 250,
+  "staple": false,
+  "q": [
+   [
+    "גבינה",
+    "בולגרית"
+   ]
+  ]
+ },
+ "protein_pudding": {
+  "name": "מעדן חלבון",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "מעדן",
+    "חלבון"
+   ]
+  ]
+ },
+ "cheese_sauce": {
+  "name": "רוטב 4 גבינות",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "רוטב",
+    "גבינות"
+   ]
+  ]
+ },
+ "butter": {
+  "name": "חמאה",
+  "unit": "g",
+  "pack": 200,
+  "staple": false,
+  "q": [
+   [
+    "חמאה"
+   ]
+  ]
+ },
+ "cream_cheese": {
+  "name": "גבינת שמנת",
+  "unit": "g",
+  "pack": 225,
+  "staple": false,
+  "q": [
+   [
+    "גבינת",
+    "שמנת"
+   ]
+  ]
+ },
+ "mascarpone": {
+  "name": "גבינת מסקרפונה",
+  "unit": "g",
+  "pack": 250,
+  "staple": false,
+  "q": [
+   [
+    "גבינת",
+    "מסקרפונה"
+   ]
+  ]
+ },
+ "buttermilk": {
+  "name": "רוויון",
+  "unit": "ml",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "רוויון"
+   ]
+  ]
+ },
+ "parve_cream": {
+  "name": "שמנת צמחית להקצפה",
+  "unit": "ml",
+  "pack": 250,
+  "staple": false,
+  "q": [
+   [
+    "שמנת",
+    "צמחית",
+    "להקצפה"
+   ]
+  ]
+ },
+ "sour_cream": {
+  "name": "שמנת חמוצה",
+  "unit": "g",
+  "pack": 200,
+  "staple": false,
+  "q": [
+   [
+    "שמנת",
+    "חמוצה"
+   ]
+  ]
+ },
+ "milk": {
+  "name": "חלב",
+  "unit": "ml",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "חלב",
+    "3%"
+   ]
+  ]
+ },
+ "hummus_spread": {
+  "name": "סלט חומוס",
+  "unit": "g",
+  "pack": 400,
+  "staple": false,
+  "q": [
+   [
+    "סלט",
+    "חומוס"
+   ]
+  ]
+ },
+ "artichoke": {
+  "name": "תחתיות ארטישוק",
+  "unit": "g",
+  "pack": 800,
+  "staple": false,
+  "q": [
+   [
+    "תחתיות",
+    "ארטישוק"
+   ]
+  ]
+ },
+ "peas_carrots": {
+  "name": "אפונה וגזר",
+  "unit": "g",
+  "pack": 800,
+  "staple": false,
+  "q": [
+   [
+    "אפונה",
+    "וגזר"
+   ]
+  ]
+ },
+ "puff_pastry": {
+  "name": "בצק עלים",
+  "unit": "g",
+  "pack": 800,
+  "staple": false,
+  "q": [
+   [
+    "בצק",
+    "עלים"
+   ]
+  ]
+ },
+ "spinach": {
+  "name": "תרד קפוא",
+  "unit": "g",
+  "pack": 800,
+  "staple": false,
+  "q": [
+   [
+    "תרד",
+    "קפוא"
+   ]
+  ]
+ },
+ "peas": {
+  "name": "אפונה",
+  "unit": "g",
+  "pack": 800,
+  "staple": false,
+  "q": [
+   [
+    "אפונה"
+   ]
+  ]
+ },
+ "frozen_cherries": {
+  "name": "דובדבנים קפואים",
+  "unit": "g",
+  "pack": 400,
+  "staple": false,
+  "q": [
+   [
+    "דובדבנים",
+    "קפואים"
+   ]
+  ]
+ },
+ "broccoli": {
+  "name": "ברוקולי",
+  "unit": "g",
+  "pack": 800,
+  "staple": false,
+  "q": [
+   [
+    "ברוקולי"
+   ]
+  ]
+ },
+ "green_beans": {
+  "name": "שעועית ירוקה",
+  "unit": "g",
+  "pack": 800,
+  "staple": false,
+  "q": [
+   [
+    "שעועית",
+    "ירוקה"
+   ]
+  ]
+ },
+ "stirfry_veg": {
+  "name": "ירקות למוקפץ",
+  "unit": "g",
+  "pack": 800,
+  "staple": false,
+  "q": [
+   [
+    "ירקות",
+    "למוקפץ"
+   ]
+  ]
+ },
+ "rice": {
+  "name": "אורז",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "אורז",
+    "פרסי"
+   ],
+   [
+    "אורז",
+    "לבן"
+   ]
+  ]
+ },
+ "flour": {
+  "name": "קמח לבן",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "קמח",
+    "לבן"
+   ]
+  ]
+ },
+ "yeast": {
+  "name": "שמרים יבשים",
+  "unit": "g",
+  "pack": 100,
+  "staple": false,
+  "q": [
+   [
+    "שמרים",
+    "יבשים"
+   ]
+  ]
+ },
+ "breadcrumbs": {
+  "name": "פירורי לחם",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "פירורי",
+    "לחם"
+   ]
+  ]
+ },
+ "brown_lentils": {
+  "name": "עדשים ירוקות",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "עדשים",
+    "ירוקות"
+   ]
+  ]
+ },
+ "red_lentils": {
+  "name": "עדשים כתומות",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "עדשים",
+    "כתומות"
+   ]
+  ]
+ },
+ "white_beans": {
+  "name": "שעועית לבנה בשימורים",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "שעועית",
+    "לבנה",
+    "בשימורים"
+   ]
+  ]
+ },
+ "chickpeas": {
+  "name": "גרגרי חומוס בשימורים",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "גרגרי",
+    "חומוס",
+    "בשימורים"
+   ]
+  ]
+ },
+ "crushed_tomatoes": {
+  "name": "עגבניות מרוסקות",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "עגבניות",
+    "מרוסקות"
+   ]
+  ]
+ },
+ "tomato_paste": {
+  "name": "רסק עגבניות",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "רסק",
+    "עגבניות"
+   ]
+  ]
+ },
+ "coconut_milk": {
+  "name": "חלב קוקוס",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "חלב",
+    "קוקוס"
+   ]
+  ]
+ },
+ "corn": {
+  "name": "תירס בשימורים",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "תירס",
+    "בשימורים"
+   ]
+  ]
+ },
+ "olives": {
+  "name": "זיתים פרוסים",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "זיתים",
+    "פרוסים"
+   ]
+  ]
+ },
+ "tofu": {
+  "name": "טופו",
+  "unit": "g",
+  "pack": 300,
+  "staple": false,
+  "q": [
+   [
+    "טופו"
+   ]
+  ]
+ },
+ "petitim": {
+  "name": "פתיתים",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "פתיתים"
+   ]
+  ]
+ },
+ "bulgur": {
+  "name": "בורגול",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "בורגול"
+   ]
+  ]
+ },
+ "whole_couscous": {
+  "name": "קוסקוס מלא",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "קוסקוס",
+    "מלא"
+   ]
+  ]
+ },
+ "roasted_peppers": {
+  "name": "פלפלים קלויים בצנצנת",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "פלפלים",
+    "קלויים",
+    "בצנצנת"
+   ]
+  ]
+ },
+ "passata": {
+  "name": "רסק עגבניות חלק (פסאטה)",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "רסק",
+    "עגבניות",
+    "חלק"
+   ]
+  ]
+ },
+ "mayo": {
+  "name": "מיונז",
+  "unit": "g",
+  "pack": 400,
+  "staple": false,
+  "q": [
+   [
+    "מיונז"
+   ]
+  ]
+ },
+ "mustard": {
+  "name": "חרדל",
+  "unit": "g",
+  "pack": 300,
+  "staple": false,
+  "q": [
+   [
+    "חרדל"
+   ]
+  ]
+ },
+ "honey": {
+  "name": "דבש",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "דבש"
+   ]
+  ]
+ },
+ "teriyaki": {
+  "name": "רוטב טריאקי",
+  "unit": "ml",
+  "pack": 250,
+  "staple": false,
+  "q": [
+   [
+    "רוטב",
+    "טריאקי"
+   ]
+  ]
+ },
+ "sweet_chili": {
+  "name": "רוטב צ׳ילי מתוק",
+  "unit": "ml",
+  "pack": 300,
+  "staple": false,
+  "q": [
+   [
+    "רוטב",
+    "צילי",
+    "מתוק"
+   ]
+  ]
+ },
+ "cajun": {
+  "name": "תבלין קייג׳ון",
+  "unit": "g",
+  "pack": 100,
+  "staple": false,
+  "q": [
+   [
+    "תבלין",
+    "קייגון"
+   ]
+  ]
+ },
+ "dark_chocolate": {
+  "name": "שוקולד מריר",
+  "unit": "g",
+  "pack": 100,
+  "staple": false,
+  "q": [
+   [
+    "שוקולד",
+    "מריר"
+   ]
+  ]
+ },
+ "cocoa": {
+  "name": "אבקת קקאו",
+  "unit": "g",
+  "pack": 100,
+  "staple": false,
+  "q": [
+   [
+    "אבקת",
+    "קקאו"
+   ]
+  ]
+ },
+ "choco_powder": {
+  "name": "שוקולית",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "שוקולית"
+   ]
+  ]
+ },
+ "chocolate_chips": {
+  "name": "שוקולד צ׳יפס",
+  "unit": "g",
+  "pack": 200,
+  "staple": false,
+  "q": [
+   [
+    "שוקולד",
+    "ציפס"
+   ]
+  ]
+ },
+ "biscuits": {
+  "name": "ביסקוויטים פתי בר",
+  "unit": "g",
+  "pack": 400,
+  "staple": false,
+  "q": [
+   [
+    "ביסקוויטים",
+    "פתי",
+    "בר"
+   ]
+  ]
+ },
+ "lotus_cookies": {
+  "name": "עוגיות לוטוס",
+  "unit": "g",
+  "pack": 250,
+  "staple": false,
+  "q": [
+   [
+    "עוגיות",
+    "לוטוס"
+   ]
+  ]
+ },
+ "lotus_spread": {
+  "name": "ממרח לוטוס",
+  "unit": "g",
+  "pack": 400,
+  "staple": false,
+  "q": [
+   [
+    "ממרח",
+    "לוטוס"
+   ]
+  ]
+ },
+ "instant_pudding": {
+  "name": "אינסטנט פודינג וניל",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "אינסטנט",
+    "פודינג",
+    "וניל"
+   ]
+  ]
+ },
+ "cornflour": {
+  "name": "קורנפלור",
+  "unit": "g",
+  "pack": 400,
+  "staple": false,
+  "q": [
+   [
+    "קורנפלור"
+   ]
+  ]
+ },
+ "rosewater": {
+  "name": "מי ורדים",
+  "unit": "ml",
+  "pack": 250,
+  "staple": false,
+  "q": [
+   [
+    "מי",
+    "ורדים"
+   ]
+  ]
+ },
+ "malabi_syrup": {
+  "name": "סירופ מלבי",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "סירופ",
+    "מלבי"
+   ]
+  ]
+ },
+ "coconut_flakes": {
+  "name": "קוקוס טחון",
+  "unit": "g",
+  "pack": 200,
+  "staple": false,
+  "q": [
+   [
+    "קוקוס",
+    "טחון"
+   ]
+  ]
+ },
+ "peanuts": {
+  "name": "בוטנים",
+  "unit": "g",
+  "pack": 200,
+  "staple": false,
+  "q": [
+   [
+    "בוטנים"
+   ]
+  ]
+ },
+ "coconut_oil": {
+  "name": "שמן קוקוס",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "שמן",
+    "קוקוס"
+   ]
+  ]
+ },
+ "brown_sugar": {
+  "name": "סוכר חום",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "סוכר",
+    "חום"
+   ]
+  ]
+ },
+ "white_chocolate": {
+  "name": "שוקולד לבן",
+  "unit": "g",
+  "pack": 100,
+  "staple": false,
+  "q": [
+   [
+    "שוקולד",
+    "לבן"
+   ]
+  ]
+ },
+ "choc_spread": {
+  "name": "ממרח שוקולד",
+  "unit": "g",
+  "pack": 350,
+  "staple": false,
+  "q": [
+   [
+    "ממרח",
+    "שוקולד"
+   ]
+  ]
+ },
+ "hazelnuts": {
+  "name": "אגוזי לוז",
+  "unit": "g",
+  "pack": 100,
+  "staple": false,
+  "q": [
+   [
+    "אגוזי",
+    "לוז"
+   ]
+  ]
+ },
+ "almond_flour": {
+  "name": "קמח שקדים",
+  "unit": "g",
+  "pack": 200,
+  "staple": false,
+  "q": [
+   [
+    "קמח",
+    "שקדים"
+   ]
+  ]
+ },
+ "gelatin": {
+  "name": "דפי ג׳לטין",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "דפי",
+    "גלטין"
+   ]
+  ]
+ },
+ "semolina": {
+  "name": "סולת",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "סולת"
+   ]
+  ]
+ },
+ "dry_chickpeas": {
+  "name": "גרגרי חומוס יבשים",
+  "unit": "g",
+  "pack": 1000,
+  "staple": false,
+  "q": [
+   [
+    "גרגרי",
+    "חומוס",
+    "יבשים"
+   ]
+  ]
+ },
+ "dates": {
+  "name": "תמרי מג׳הול",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "תמרי",
+    "מגהול"
+   ]
+  ]
+ },
+ "dried_fruit": {
+  "name": "פירות יבשים (צימוקים, שזיפים, משמשים, תאנים)",
+  "unit": "g",
+  "pack": 400,
+  "staple": false,
+  "q": [
+   [
+    "פירות",
+    "יבשים"
+   ]
+  ]
+ },
+ "almonds": {
+  "name": "שקדים פרוסים",
+  "unit": "g",
+  "pack": 100,
+  "staple": false,
+  "q": [
+   [
+    "שקדים",
+    "פרוסים"
+   ]
+  ]
+ },
+ "canned_mushrooms": {
+  "name": "פטריות שמפיניון בשימורים",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "פטריות",
+    "שמפיניון",
+    "בשימורים"
+   ]
+  ]
+ },
+ "sesame": {
+  "name": "שומשום",
+  "unit": "g",
+  "pack": 200,
+  "staple": false,
+  "q": [
+   [
+    "שומשום"
+   ]
+  ]
+ },
+ "pistachios": {
+  "name": "פיסטוקים קלופים",
+  "unit": "g",
+  "pack": 100,
+  "staple": false,
+  "q": [
+   [
+    "פיסטוקים",
+    "קלופים"
+   ]
+  ]
+ },
+ "egg_noodles": {
+  "name": "אטריות ביצים",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "אטריות",
+    "ביצים"
+   ]
+  ]
+ },
+ "pasta": {
+  "name": "פסטה",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "ספגטי"
+   ],
+   [
+    "פנה"
+   ]
+  ]
+ },
+ "tuna": {
+  "name": "טונה בשמן",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "טונה"
+   ]
+  ]
+ },
+ "tahini": {
+  "name": "טחינה גולמית",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "טחינה",
+    "גולמית"
+   ]
+  ]
+ },
+ "oats": {
+  "name": "שיבולת שועל",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "שיבולת",
+    "שועל"
+   ]
+  ]
+ },
+ "granola": {
+  "name": "גרנולה",
+  "unit": "g",
+  "pack": 500,
+  "staple": false,
+  "q": [
+   [
+    "גרנולה"
+   ]
+  ]
+ },
+ "challah": {
+  "name": "חלה",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "חלה"
+   ]
+  ]
+ },
+ "tortillas": {
+  "name": "טורטיות",
+  "unit": "u",
+  "pack": 8,
+  "staple": false,
+  "q": [
+   [
+    "טורטיות"
+   ]
+  ]
+ },
+ "pita": {
+  "name": "פיתות",
+  "unit": "u",
+  "pack": 10,
+  "staple": false,
+  "q": [
+   [
+    "פיתות"
+   ]
+  ]
+ },
+ "bread": {
+  "name": "לחם פרוס",
+  "unit": "u",
+  "pack": 1,
+  "staple": false,
+  "q": [
+   [
+    "לחם",
+    "פרוס"
+   ]
+  ]
+ },
+ "oil": {
+  "name": "שמן",
+  "unit": "ml",
+  "pack": 1000,
+  "staple": true,
+  "q": [
+   [
+    "שמן",
+    "קנולה"
+   ],
+   [
+    "שמן",
+    "סויה"
+   ]
+  ]
+ },
+ "olive_oil": {
+  "name": "שמן זית",
+  "unit": "ml",
+  "pack": 750,
+  "staple": true,
+  "q": [
+   [
+    "שמן",
+    "זית"
+   ]
+  ]
+ },
+ "salt": {
+  "name": "מלח",
+  "unit": "g",
+  "pack": 1000,
+  "staple": true,
+  "q": [
+   [
+    "מלח"
+   ]
+  ]
+ },
+ "sugar": {
+  "name": "סוכר",
+  "unit": "g",
+  "pack": 1000,
+  "staple": true,
+  "q": [
+   [
+    "סוכר",
+    "לבן"
+   ]
+  ]
+ },
+ "black_pepper": {
+  "name": "פלפל שחור",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "פלפל",
+    "שחור"
+   ]
+  ]
+ },
+ "paprika": {
+  "name": "פפריקה מתוקה",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "פפריקה",
+    "מתוקה"
+   ]
+  ]
+ },
+ "hot_paprika": {
+  "name": "פפריקה חריפה",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "פפריקה",
+    "חריפה"
+   ]
+  ]
+ },
+ "nutmeg": {
+  "name": "אגוז מוסקט",
+  "unit": "g",
+  "pack": 50,
+  "staple": true,
+  "q": [
+   [
+    "אגוז",
+    "מוסקט"
+   ]
+  ]
+ },
+ "baharat": {
+  "name": "בהרט",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "בהרט"
+   ]
+  ]
+ },
+ "cinnamon": {
+  "name": "קינמון",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "קינמון"
+   ]
+  ]
+ },
+ "chili_flakes": {
+  "name": "צ׳ילי גרוס",
+  "unit": "g",
+  "pack": 50,
+  "staple": true,
+  "q": [
+   [
+    "צילי",
+    "גרוס"
+   ]
+  ]
+ },
+ "chicken_spice": {
+  "name": "תבלין לעוף (פילדלפיה)",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "תבלין",
+    "לעוף"
+   ]
+  ]
+ },
+ "ras_el_hanout": {
+  "name": "ראס אל חנות",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "ראס",
+    "אל",
+    "חנות"
+   ]
+  ]
+ },
+ "balsamic": {
+  "name": "חומץ בלסמי",
+  "unit": "ml",
+  "pack": 500,
+  "staple": true,
+  "q": [
+   [
+    "חומץ",
+    "בלסמי"
+   ]
+  ]
+ },
+ "sesame_oil": {
+  "name": "שמן שומשום",
+  "unit": "ml",
+  "pack": 250,
+  "staple": true,
+  "q": [
+   [
+    "שמן",
+    "שומשום"
+   ]
+  ]
+ },
+ "pomegranate_conc": {
+  "name": "רכז רימונים",
+  "unit": "ml",
+  "pack": 300,
+  "staple": true,
+  "q": [
+   [
+    "רכז",
+    "רימונים"
+   ]
+  ]
+ },
+ "baking_powder": {
+  "name": "אבקת אפייה",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "אבקת",
+    "אפייה"
+   ]
+  ]
+ },
+ "baking_soda": {
+  "name": "סודה לשתייה",
+  "unit": "g",
+  "pack": 200,
+  "staple": true,
+  "q": [
+   [
+    "סודה",
+    "לשתייה"
+   ]
+  ]
+ },
+ "vanilla": {
+  "name": "תמצית וניל",
+  "unit": "ml",
+  "pack": 50,
+  "staple": true,
+  "q": [
+   [
+    "תמצית",
+    "וניל"
+   ]
+  ]
+ },
+ "powdered_sugar": {
+  "name": "אבקת סוכר",
+  "unit": "g",
+  "pack": 500,
+  "staple": true,
+  "q": [
+   [
+    "אבקת",
+    "סוכר"
+   ]
+  ]
+ },
+ "instant_coffee": {
+  "name": "קפה נמס",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "קפה",
+    "נמס"
+   ]
+  ]
+ },
+ "allspice": {
+  "name": "פלפל אנגלי",
+  "unit": "g",
+  "pack": 50,
+  "staple": true,
+  "q": [
+   [
+    "פלפל",
+    "אנגלי"
+   ]
+  ]
+ },
+ "bay_leaf": {
+  "name": "עלי דפנה",
+  "unit": "u",
+  "pack": 30,
+  "staple": true,
+  "q": [
+   [
+    "עלי",
+    "דפנה"
+   ]
+  ]
+ },
+ "sumac": {
+  "name": "סומאק",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "סומאק"
+   ]
+  ]
+ },
+ "cumin": {
+  "name": "כמון",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "כמון"
+   ]
+  ]
+ },
+ "turmeric": {
+  "name": "כורכום",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "כורכום"
+   ]
+  ]
+ },
+ "curry": {
+  "name": "אבקת קארי",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "אבקת",
+    "קארי"
+   ]
+  ]
+ },
+ "shawarma": {
+  "name": "תבלין שווארמה",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "תבלין",
+    "שווארמה"
+   ]
+  ]
+ },
+ "garlic_powder": {
+  "name": "אבקת שום",
+  "unit": "g",
+  "pack": 100,
+  "staple": true,
+  "q": [
+   [
+    "אבקת",
+    "שום"
+   ]
+  ]
+ },
+ "oregano": {
+  "name": "אורגנו",
+  "unit": "g",
+  "pack": 50,
+  "staple": true,
+  "q": [
+   [
+    "אורגנו"
+   ]
+  ]
+ },
+ "soup_powder": {
+  "name": "אבקת מרק",
+  "unit": "g",
+  "pack": 400,
+  "staple": true,
+  "q": [
+   [
+    "אבקת",
+    "מרק"
+   ]
+  ]
+ },
+ "soy_sauce": {
+  "name": "רוטב סויה",
+  "unit": "ml",
+  "pack": 500,
+  "staple": true,
+  "q": [
+   [
+    "רוטב",
+    "סויה"
+   ]
+  ]
+ },
+ "silan": {
+  "name": "סילאן",
+  "unit": "ml",
+  "pack": 500,
+  "staple": true,
+  "q": [
+   [
+    "סילאן"
+   ]
+  ]
+ }
+}

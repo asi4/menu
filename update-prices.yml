@@ -1,0 +1,25 @@
+name: עדכון מחירים מרמי לוי
+on:
+  schedule:
+    - cron: "0 4 * * *"   # כל יום ב־6 או 7 בבוקר שעון ישראל
+  workflow_dispatch:       # כפתור הרצה ידני בלשונית Actions
+permissions:
+  contents: write
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests==2.32.3
+      - run: python scripts/update_prices.py
+        env:
+          STORE_FILTER: ${{ vars.STORE_FILTER }}
+      - name: שמירת המחירים במאגר
+        run: |
+          git config user.name "prices-bot"
+          git config user.email "prices-bot@users.noreply.github.com"
+          git add prices.json prices_report.md
+          git diff --cached --quiet || (git commit -m "עדכון מחירים מרמי לוי" && git push)
