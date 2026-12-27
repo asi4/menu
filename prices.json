@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T10:46Z",
+ "updated": "2026-12-27T10:54Z",
  "store": "?",
  "items": {
   "onion": {
@@ -64,7 +64,7 @@
   },
   "leek": {
    "price": 8.9,
-   "product": "פרסה כרישה ארוז",
+   "product": "לוף (כרישה ) רמי לוי",
    "size": 1.0
   },
   "pumpkin": {
@@ -149,7 +149,7 @@
   },
   "white_cheese": {
    "price": 5.9,
-   "product": "גבינה לבנה סקי 5% שו",
+   "product": "גבינה לבנה תנובה 5%",
    "size": 250.0
   },
   "yellow_cheese": {
@@ -269,7 +269,7 @@
   },
   "petitim": {
    "price": 7.9,
-   "product": "פתיתים אפויים קוסקוס",
+   "product": "פתיתים אפויים אורז ע",
    "size": 500.0
   },
   "bulgur": {
