@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T11:29Z",
+ "updated": "2026-12-31T11:50Z",
  "store": "ראשון לציון 8300",
  "items": {
   "onion": {
@@ -64,7 +64,7 @@
   },
   "green_onion": {
    "price": 5.9,
-   "product": "בצל ירוק א.אדמה",
+   "product": "בצל ירוק רמי לוי",
    "size": 1.0
   },
   "mushrooms": {
@@ -79,7 +79,7 @@
   },
   "pumpkin": {
    "price": 9.9,
-   "product": "דלעת יפנית",
+   "product": "דלעת א.אדמה",
    "size": 1000
   },
   "butternut": {
@@ -99,7 +99,7 @@
   },
   "celery": {
    "price": 5.9,
-   "product": "ראש סלרי רמי לוי",
+   "product": "סלרי אמריקאי רמי לוי",
    "size": 1.0
   },
   "mint": {
@@ -149,7 +149,7 @@
   },
   "chicken_breast": {
    "price": 34.9,
-   "product": "חזה שלם עוף טרי כשר",
+   "product": "חזה עוף ארוז קפוא חת",
    "size": 1000
   },
   "chicken_leg": {
@@ -264,12 +264,12 @@
   },
   "green_beans": {
    "price": 6.3,
-   "product": "שעועית ירוקה חתוכה 1",
+   "product": "שעועית ירוקה שלמה 1ק",
    "size": 1000.0
   },
   "rice": {
    "price": 8.9,
-   "product": "אורז פרסי 1קג שקדיה",
+   "product": "אורז פרסי 1קג רמילוי",
    "size": 1000.0
   },
   "flour": {
@@ -299,7 +299,7 @@
   },
   "crushed_tomatoes": {
    "price": 4.9,
-   "product": "עגבניות מרוסקות בתרכ",
+   "product": "עגבניות מרוסקות תוספ",
    "size": 1
   },
   "tomato_paste": {
@@ -424,7 +424,7 @@
   },
   "choc_spread": {
    "price": 9.0,
-   "product": "ממרח שוקולד פרה 500",
+   "product": "ממרחית- ממרח שוקולד",
    "size": 500.0
   },
   "hazelnuts": {
